@@ -13,7 +13,9 @@ Launch the installed app once while online and let it load. The guide, diagrams,
 
 The site is plain HTML, CSS and JavaScript. From the repository root, run `python3 -m http.server 4174 --bind 127.0.0.1` and open the local server in a browser. Use localhost or HTTPS for the service worker.
 
-GitHub Pages serves the root of `main`. Keep file references relative so they work under `/WashApp/`. When publishing changes to cached files, increment the version in `sw.js` and add any new offline assets to its file list. After an update downloads, close all open copies of the app and reopen it to use the new cache.
+GitHub Pages serves the root of the `gh-pages` branch. Keep file references relative so they work under `/WashApp/`. When publishing changes to cached files, increment the version in `sw.js` and add any new offline assets to its file list. After an update downloads, close all open copies of the app and reopen it to use the new cache.
+
+After testing and committing a release on `main`, run `git push origin main main:gh-pages` to publish the same revision to both branches. Check **Actions → pages build and deployment** on GitHub for the result.
 
 ## Offline check
 
