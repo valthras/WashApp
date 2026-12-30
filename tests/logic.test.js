@@ -5,6 +5,7 @@ import {
   search,
   load,
   build,
+  createSoak,
   defaults,
   capacity,
   sizes,
@@ -23,9 +24,10 @@ import {
 import { validate, read, write } from '../storage.js';
 import { names } from '../common.js';
 import { washCs, stainsCs } from '../cs.js';
+import { prepTip } from '../prep.js';
 
 test('All wash profiles have Czech text and fit the program limits', () => {
-  assert.equal(LOADS.length, 19);
+  assert.equal(LOADS.length, 20);
   assert.equal(PROGS.length, 14);
   for (const L of LOADS) {
     assert.ok(names[L.id] && washCs[L.id]);
@@ -128,6 +130,79 @@ test('Only light socks move into the white tee load, without merging darks or st
   ]);
   assert.equal(build(['blackPima', 'lights']).length, 2);
   assert.equal(build(['pima', 'merino']).length, 2);
+});
+test('Sock condition only changes the light sock plan, never the Pima temperature', () => {
+  const contents = ['pima', 'lights', 'whiteTee', 'blackPima', 'socks', 'white'];
+  const ordinary = build(contents, 'light');
+  assert.deepEqual(ordinary, build(contents));
+  assert.deepEqual(
+    build(contents, 'soak'),
+    ordinary.map((group) => (group.id === 'pima' ? { ...group, sockCondition: 'soak' } : group)),
+  );
+  const separate = build(contents, 'separate');
+  assert.deepEqual(separate, [
+    { id: 'mixdark', parts: ['blackPima', 'socks'] },
+    { id: 'pima', parts: ['whiteTee', 'pima'] },
+    { id: 'whites', parts: ['white'] },
+    { id: 'sockWash', parts: ['lights'], sockCondition: 'separate' },
+  ]);
+  assert.deepEqual(build([...contents].reverse(), 'separate'), separate);
+  assert.equal(load(separate[1].id).t, 30);
+  const heavy = load(separate[3].id);
+  assert.equal(heavy.t, 60);
+  assert.equal(DIAL[heavy.p], 'Bavlna');
+  assert.ok(heavy.watch && !heavy.tm);
+  assert.equal(build(['whiteTee', 'lights'], 'soak')[0].id, 'whiteTee');
+  assert.deepEqual(build(['pima', 'merino'], 'soak'), build(['pima', 'merino']));
+});
+test('Soak countdown lasts 30 minutes and has a distinct calendar reminder', () => {
+  const start = Date.UTC(2026, 11, 31, 23, 45);
+  const plan = { ...build(['pima', 'lights'], 'soak')[0], kg: 2, dirty: false };
+  const soak = createSoak(plan, start);
+  assert.equal(timing(soak, start).left, 1800);
+  assert.equal(timing(soak, start + 900000).progress, 0.5);
+  assert.equal(timing(soak, start + 1800001).left, 0);
+  assert.match(calendar(soak, start), /DTSTART:20270101T001500Z/);
+  assert.match(calendar(soak, start), /SUMMARY:WashApp - Rinse socks/);
+});
+test('Active soak and machine timers restore independently and reject incompatible plans', () => {
+  const state = defaults();
+  const legacy = defaults();
+  delete legacy.soak;
+  assert.deepEqual(validate(legacy), state);
+  const plan = { ...build(['lights', 'pima'], 'soak')[0], kg: 3, dirty: false };
+  const heavy = build(['pima', 'lights'], 'separate').find((g) => g.id === 'sockWash');
+  state.presets = [
+    { ...plan, name: 'Sweaty socks' },
+    { ...heavy, name: 'Socks only', kg: 1, dirty: true },
+  ];
+  state.run = { id: 'darks', start: 100000, end: 6000000, leave: null, cost: 12 };
+  state.soak = createSoak(plan, 200000);
+  assert.deepEqual(validate(JSON.parse(JSON.stringify(state))), state);
+  for (const change of [
+    (d) => d.soak.end++,
+    (d) => d.soak.plan.parts.push('merino'),
+    (d) => (d.soak.plan.parts = ['pima']),
+    (d) => (d.soak.plan.sockCondition = 'light'),
+    (d) => d.presets[1].parts.push('pima'),
+    (d) => (d.presets[0].sockCondition = 'oops'),
+  ]) {
+    const invalid = structuredClone(state);
+    change(invalid);
+    assert.throws(() => validate(invalid));
+  }
+});
+test('Preparation tips respond to garments in the same wash profile', () => {
+  assert.match(prepTip(build(['whiteTee'])[0]), /beige/);
+  assert.match(prepTip(build(['tee'])[0]), /dark grey/);
+  assert.ok(!search('dirty dark socks').ids.includes('sockWash'));
+  assert.ok(search('dirty light socks').ids.includes('sockWash'));
+  assert.match(prepTip(build(['gym'])[0]), /softener/);
+  assert.match(prepTip(build(['blackPima'])[0]), /Pima/);
+  assert.match(prepTip(build(['towel'])[0]), /absorbent/);
+  assert.match(prepTip(build(['linen'])[0]), /covers/);
+  assert.match(prepTip(build(['jeans'])[0]), /dye/);
+  assert.match(prepTip(build(['wool'])[0]), /wringing/);
 });
 test('Pima settings and colour-specific products survive preset export and restore', () => {
   const state = defaults();

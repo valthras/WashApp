@@ -81,7 +81,7 @@ export function search(query) {
     /^(red|blue|green|yellow|orange|bright|barevn|cerven|modr|zelen)/.test(w),
   );
   const scores = words.map((vocab, i) => {
-    if ((dark || bright) && ['whites', 'pima', 'whiteTee'].includes(LOADS[i].id)) return 0;
+    if ((dark || bright) && ['whites', 'pima', 'whiteTee', 'sockWash'].includes(LOADS[i].id)) return 0;
     return remaining.reduce((n, w) => {
       if (vocab.includes(w)) return n + 5;
       if (vocab.some((x) => x.startsWith(w))) return n + 3;
@@ -127,18 +127,22 @@ export const otherItems = [
   ['curtains', 'curtains', 'Net curtains', 'Záclony'],
 ];
 export const items = [...cottonTees, ...otherItems];
-export function build(ids) {
+export const hasTeeSocks = (ids) =>
+  ids.includes('lights') && (ids.includes('pima') || ids.includes('whiteTee'));
+export function build(ids, sockCondition = 'light') {
   const groups = new Map();
-  const hasWhiteTees = ids.includes('pima') || ids.includes('whiteTee');
+  const sockGroup = sockCondition === 'separate' ? 'sockWash' : hasTeeSocks(ids) ? 'pima' : 'whites';
   for (const [item, defaultGroup] of items) {
     if (!ids.includes(item)) continue;
-    const id = item === 'lights' && hasWhiteTees ? 'pima' : defaultGroup;
+    const id = item === 'lights' ? sockGroup : defaultGroup;
     if (!groups.has(id)) groups.set(id, []);
     groups.get(id).push(item);
   }
   return [...groups].map(([id, parts]) => {
     if (parts.length === 1 && parts[0] === 'tee') id = 'blackTee';
     if (id === 'pima' && !parts.includes('pima')) id = 'whiteTee';
+    if (id === 'sockWash') return { id, parts, sockCondition: 'separate' };
+    if (sockCondition === 'soak' && hasTeeSocks(parts)) return { id, parts, sockCondition: 'soak' };
     return { id, parts };
   });
 }
@@ -169,6 +173,7 @@ export function defaults() {
     presets: [],
     care: {},
     run: null,
+    soak: null,
     history: [],
   };
 }
@@ -221,6 +226,10 @@ export function deadline(day, time, now) {
   d.setHours(h, m, 0, 0);
   return d.getHours() === h && d.getMinutes() === m && +d > now ? +d : NaN;
 }
+export const soakDuration = 30 * 60 * 1000;
+export function createSoak(plan, start) {
+  return { plan, start, end: start + soakDuration };
+}
 export function timing(run, now) {
   return {
     left: Math.max(0, Math.ceil((run.end - now) / 1000)),
@@ -236,11 +245,13 @@ export function calendar(run, now) {
     'VERSION:2.0',
     'PRODID:-//WashApp//Wash timer//EN',
     'BEGIN:VEVENT',
-    'UID:' + run.start + '@washapp',
+    'UID:' + (run.plan ? 'soak-' : '') + run.start + '@washapp',
     'DTSTAMP:' + stamp(now),
     'DTSTART:' + stamp(run.end),
     'DTEND:' + stamp(run.end + 300000),
-    'SUMMARY:WashApp - Check laundry / Zkontrolovat prádlo',
+    run.plan
+      ? 'SUMMARY:WashApp - Rinse socks / Vymáchat ponožky'
+      : 'SUMMARY:WashApp - Check laundry / Zkontrolovat prádlo',
     'BEGIN:VALARM',
     'TRIGGER:PT0S',
     'ACTION:DISPLAY',

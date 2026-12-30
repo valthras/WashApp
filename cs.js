@@ -3,13 +3,13 @@ import { displayGuide, sym } from './machine.js';
 export const washCs = {
   mixdark: [
     'Černá trička z běžné bavlny a bavlny Pima můžete prát společně. Podle štítku lze přidat i tmavé sportovní prádlo a ponožky.',
-    'Obraťte naruby, zapněte zipy a zavažte šňůrky. Džíny a ručníky perte zvlášť.',
+    'Obraťte naruby, zapněte zipy a zavažte šňůrky. Tmavě šedá patří k tmavému prádlu. Džíny a ručníky perte zvlášť.',
     'Sušte naruby ve stínu.',
     'Bez aviváže. Pro stálost barev volte gel na tmavé prádlo.',
   ],
   pima: [
     'Bílá trička z bavlny Pima perte samostatně nebo společně s bílými tričky z běžné bavlny.',
-    'Trička obraťte naruby. Tmavé prádlo, džíny a ručníky perte zvlášť.',
+    'Trička obraťte naruby. Pro zářivou bílou perte béžové a světle šedé kusy s ostatním světlým prádlem. Tmavě šedé patří k tmavému. Džíny a ručníky perte zvlášť.',
     'Sušte volně ve stínu.',
     'Bez aviváže.',
   ],
@@ -21,7 +21,7 @@ export const washCs = {
   ],
   whiteTee: [
     'Bílá trička z běžné bavlny. S bavlnou Pima volte 30 °C a 800 ot/min.',
-    'Trička obraťte naruby. Přeškrtnutý trojúhelník zakazuje bělení.',
+    'Trička obraťte naruby. Přeškrtnutý trojúhelník zakazuje bělení. Pro zářivou bílou perte béžové a světle šedé kusy s ostatním světlým prádlem. Tmavě šedé patří k tmavému.',
     'Upravte tvar a pověste.',
     'Aviváž podle štítku.',
   ],
@@ -42,6 +42,12 @@ export const washCs = {
     'Perte jen s bílým. Zkontrolujte, zda štítek povoluje 60 °C.',
     'Pověste nebo použijte sušičku podle štítku.',
     'Aviváž podle štítku.',
+  ],
+  sockWash: [
+    'Celý program pro silně znečištěné bavlněné ponožky nebo zvýšené nároky na hygienu.',
+    'Trička vynechte. Pokud štítek povoluje méně než 60 °C, snižte teplotu. Program nezkracujte.',
+    'Nechte zcela uschnout. S tričky je už znovu prát nemusíte.',
+    'Bez aviváže pro zachování savosti.',
   ],
   sport: [
     'Funkční trička, legíny, flís',
@@ -249,6 +255,8 @@ export const warningsCs = {
   colours: 'Nové výrazné nebo tmavé barvy mohou pouštět. První dvě až tři praní je perte samostatně.',
   darks: 'Nové džíny perte samostatně nebo s jinou tmavou džínovinou.',
   whites: 'Do bílé náplně nepřidávejte žádné barevné kusy.',
+  sockWash:
+    'Na 60 °C perte jen tehdy, když to dovolují všechny štítky. Řiďte se nejnižší povolenou teplotou. Horké praní nezaručuje dezinfekci.',
   towels: 'Program Lůžkoviny patří přikrývkám. Prostěradla a povlečení perte podle tohoto návodu.',
   wool: 'Vlnu neperte na program Bavlna ani Syntetické. Teplo a tření způsobují plstnatění.',
   silk: 'Používejte jen prostředek na hedvábí. Oděvy určené výhradně k chemickému čištění do pračky nepatří.',

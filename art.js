@@ -1,5 +1,6 @@
 const paths = {
   wash: 'M3 10 12 3l9 7v10H15v-7H9v7H3z',
+  washer: 'M4 2h16v20H4zM4 7h16M7 4.5h3m6 0h1M17 14a5 5 0 1 1-10 0 5 5 0 1 1 10 0M7 14q2-2 5 0t5 0',
   build: 'M2 10h20l-3 10H5zM6 10l4-7m8 7-4-7M9 14v2m6-2v2',
   running: 'M10 2h4m-2 0v3m6 2 2-2m-8 4v5l3 2M21 14a9 9 0 1 1-18 0 9 9 0 1 1 18 0',
   guide: 'M12 6q-5-3-10-1v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
@@ -39,6 +40,7 @@ const palettes = {
   colours: ['ffeadb', 'ff805b', 'ffb36b'],
   darks: ['dcecff', '3562b2', '5886dc'],
   whites: ['dcf2ef', 'fff', '83cccc'],
+  sockWash: ['e1f3fc', 'ffffff', '5785bf'],
   sport: ['e4e6ff', '6547ba', '9070ea'],
   shirts: ['e2f0ff', '78aff5', '3a79d8'],
   towels: ['d2f3ee', '28a59d', '72daca'],
@@ -59,6 +61,7 @@ export function garment(id) {
  <path d="M23 11q9 14 18 0M6 22l10 9m32 0 10-9" fill="none" stroke="${b}" stroke-width="3"/>`;
   const stack = `<rect x="7" y="36" width="50" height="15" rx="7"/><rect x="6" y="24" width="48" height="14" rx="7" fill="#fff"/><rect x="11" y="11" width="46" height="14" rx="7" fill="${b}"/><path d="M20 12v12m5-12v12m13 14v12" fill="none" stroke="#fff" stroke-width="3" opacity=".6"/>`;
   const art = {
+    sockWash: `<g stroke="${b}" stroke-width="2.4" stroke-linejoin="round"><path d="M29 10h16v24l-13 9q-10 5-13-3-2-5 4-9l6-4z" fill="#bdd8fa"/><path d="M38 18h16v22q0 4-4 7l-14 8q-8 4-12-3-3-6 4-10l10-6z"/><path d="M29 16h16M38 24h16M38 28h16M46 47q-2-9 8-9M28 42q7 2 8 13" fill="none"/></g>`,
     darks: `<path d="M16 8h32l6 46H36l-4-26-5 26H10z"/><path d="M16 12h32m-16 0v12M14 23q10 0 10-10m16 0q0 10 10 10M10 50h17m9 0h17" fill="none" stroke="${b}" stroke-width="3"/>`,
     sport: `<path d="M19 8h7q6 20 12 0h7q-2 14 5 17v29H14V25q7-3 5-17Z"/><path d="M14 34 50 24v10L14 44z" fill="${b}"/><path d="M14 46 50 36v3L14 49z" fill="white"/>`,
     wool: `<path d="M23 8h18v5l9 4 10 29-9 4-7-19v24H20V31l-7 19-9-4 10-29 9-4z"/><path d="M22 11h20M20 51h24M16 20l5 5 5-5 6 5 6-5 5 5 5-5" fill="none" stroke="${b}" stroke-width="5"/>`,

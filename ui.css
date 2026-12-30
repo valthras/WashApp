@@ -603,7 +603,7 @@ label:not(.step) {
   font-size: 14px;
   min-width: 0;
 }
-input:not([type='checkbox'], [type='search']),
+input:not([type='checkbox'], [type='search'], [type='radio']),
 select {
   font-size: 16px;
   min-width: 0;
@@ -682,7 +682,8 @@ details + details {
 .clock .actions {
   justify-content: center;
 }
-#count {
+#count,
+#soakCount {
   font: 600 clamp(38px, 9vw, 66px) / 1.2 var(--f-mono);
   color: var(--blue-ink);
 }
@@ -718,6 +719,74 @@ progress {
   margin-left: auto;
   font-family: var(--f-mono);
   font-size: 14px;
+}
+.timer-lines {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 5px;
+}
+.timer-lines > div {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-width: 0;
+}
+#activity:has(#miniSoak):has(#miniWash) a {
+  padding-block: 9px;
+}
+.sock-care [role='radiogroup'] {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+}
+.sock-care label:not(.step) {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px;
+  font-size: 15px;
+  line-height: 1.3;
+  cursor: pointer;
+}
+.sock-care label:has(:checked) {
+  background: var(--blue-tint);
+  color: var(--blue-ink);
+  border-color: var(--blue);
+}
+.sock-care small {
+  display: block;
+  margin-top: 3px;
+  font-size: 14px;
+  font-weight: 450;
+  color: var(--ink-2);
+}
+.sock-care input {
+  flex: none;
+  margin-left: auto;
+  width: 19px;
+  height: 19px;
+  accent-color: var(--blue-ink);
+}
+.prep-tip {
+  display: flex;
+  gap: 10px;
+}
+.prep-tip .icon,
+#soakClock h2 .icon {
+  color: var(--blue-ink);
+}
+#soakClock h2 .icon {
+  margin-right: 4px;
+}
+dialog:has(.soak-prep) {
+  width: min(94vw, 500px);
+}
+.soak-prep .do {
+  gap: 14px;
+  font-size: 15px;
 }
 #toast:not(:empty) {
   pointer-events: none;

@@ -15,7 +15,7 @@ import {
   download,
   toast,
 } from './common.js';
-import { minutes, timing, calendar, deadline, load, dateKey } from './logic.js';
+import { minutes, timing, calendar, deadline, load, dateKey, createSoak } from './logic.js';
 import { icon } from './art.js';
 
 const pad = (n) => String(n).padStart(2, '0');
@@ -23,6 +23,65 @@ const hm = (d) => pad(new Date(d).getHours()) + ':' + pad(new Date(d).getMinutes
 const when = (time) =>
   (dateKey(new Date(time)) === dateKey(new Date()) ? '' : localDate(time) + ' · ') + hm(time);
 const clock = (s) => [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60].map(pad).join(':');
+const soakTitle = () => t('Sock soak', 'Namáčení ponožek');
+const soakTime = (seconds) => clock(seconds).slice(3);
+
+function soakPanel(soak) {
+  const L = load(soak.plan.id);
+  return `<section class="clock tile stack" id="soakClock">
+    <h2>${icon('drop')} ${soakTitle()}</h2>
+    <div id="soakCount"></div>
+    <progress id="soakProgress" max="1" aria-label="${soakTitle()}"></progress>
+    <b id="soakMessage" role="status"></b>
+    <p>${t(
+      'Gently rub the heels and soles, rinse thoroughly and put the socks in a mesh bag. Leave out any pair that released dye.',
+      'Jemně promněte paty a chodidla, důkladně vymáchejte a dejte ponožky do síťky. Ponožky, které pustily barvu, vynechte.',
+    )}</p>
+    <div class="callout">${t('Next', 'Potom')} · ${title(L)} · ${L.t}°C · ${L.spin} ${t('rpm', 'ot/min')}</div>
+    ${btn('finishSoak', t('Rinsed · open main wash', 'Vymácháno · otevřít praní'), 'arrow', 'primary')}
+    <div class="actions">${btn('soakCalendar', t('Calendar reminder', 'Do kalendáře'), 'calendar')}
+      ${btn('cancelSoak', t('Cancel soak timer', 'Zrušit časovač namáčení'), '', 'text')}</div>
+  </section>`;
+}
+
+export function startSoak(plan) {
+  if (state.soak) {
+    toast(
+      t(
+        'A soak is already running. Check it before starting another.',
+        'Namáčení už běží. Nejdříve ho zkontrolujte.',
+      ),
+    );
+    return;
+  }
+  state.soak = createSoak(plan, Date.now());
+  save();
+}
+
+export function stopSoak(done) {
+  const soak = state.soak;
+  if (!soak) return;
+  if (
+    done &&
+    soak.end > Date.now() &&
+    !confirm(t('Finish soaking early and open the main wash?', 'Ukončit namáčení dříve a otevřít praní?'))
+  )
+    return;
+  if (
+    !done &&
+    !confirm(
+      t(
+        'Cancel the soak timer? Remember to rinse the socks.',
+        'Zrušit časovač namáčení? Nezapomeňte ponožky vymáchat.',
+      ),
+    )
+  )
+    return;
+  state.soak = null;
+  save();
+  return soak.plan;
+}
+
 export function timer() {
   const run = state.run;
   const hasLeave = run?.leave && run.leave > Date.now();
@@ -32,6 +91,7 @@ export function timer() {
   );
   const priced = recent.filter((r) => r.cost != null);
   return `${header(t('Wash timer', 'Časovač praní'), t('Times are estimates. Check the machine’s display before you leave.', 'Časy jsou orientační. Před odchodem zkontrolujte displej.'))}
+    ${state.soak ? soakPanel(state.soak) : ''}
     ${
       run
         ? `<section class="clock tile stack">
@@ -123,25 +183,42 @@ export function previewTimer() {
   preview();
 }
 export function refreshTimer() {
-  const run = state.run,
+  const { run, soak } = state,
     bar = $('activity'),
     now = Date.now();
-  if (!run) {
+  const onTimerPage = !!$('timerForm');
+  if (onTimerPage || (!run && !soak)) {
     if (bar.firstElementChild) bar.replaceChildren();
-    return;
+  } else if (!!$('miniWash') !== !!run || !!$('miniSoak') !== !!soak) {
+    bar.innerHTML = `<a href="#running${soak ? '/soakClock' : ''}"><div class="timer-lines">
+      ${soak ? `<div>${icon('drop')}<span>${soakTitle()}</span><b id="miniSoak"></b></div>` : ''}
+      ${run ? `<div>${icon('running')}<span>${esc(title(load(run.id)))}</span><b id="miniWash"></b></div>` : ''}
+    </div>${icon('right')}</a>`;
   }
+  if (soak) {
+    const { left, progress } = timing(soak, now);
+    if (onTimerPage) {
+      $('soakCount').textContent = soakTime(left);
+      $('soakProgress').value = progress;
+      const message = left
+        ? t('Rinse at ', 'Vymáchat v ') + when(soak.end)
+        : t('Time to rinse the socks', 'Čas vymáchat ponožky');
+      if ($('soakMessage').textContent !== message) $('soakMessage').textContent = message;
+      $('soakClock').querySelector('[data-action=soakCalendar]').hidden = !left;
+    } else {
+      $('miniSoak').textContent = left ? soakTime(left) : t('Rinse now', 'Vymáchat');
+    }
+  }
+  if (!run) return;
   const { left, progress } = timing(run, now);
   const text = left ? clock(left) : t('Check wash', 'Zkontrolovat');
-  if ($('count')) {
-    if (bar.firstElementChild) bar.replaceChildren();
+  if (onTimerPage) {
     $('count').textContent = clock(left);
     $('progress').value = progress;
     const message = verdict(run, now);
     if ($('finish').innerHTML !== message) $('finish').innerHTML = message;
   } else {
-    if (!bar.firstElementChild)
-      bar.innerHTML = `<a href="#running">${icon('running')}<span>${esc(title(load(run.id)))}</span><b></b>${icon('right')}</a>`;
-    bar.querySelector('b').textContent = text;
+    $('miniWash').textContent = text;
   }
 }
 export function submitTimer() {
@@ -187,9 +264,13 @@ export function stopTimer(done) {
   state.run = null;
   save();
 }
-export function reminder() {
-  if (!state.run || state.run.end <= Date.now()) return toast(t('The timer has ended.', 'Časovač skončil.'));
-  download('WashApp.ics', calendar(state.run, Date.now()), 'text/calendar;charset=utf-8');
+export function reminder(run) {
+  if (!run || run.end <= Date.now()) return toast(t('The timer has ended.', 'Časovač skončil.'));
+  download(
+    run.plan ? 'WashApp-soak.ics' : 'WashApp.ics',
+    calendar(run, Date.now()),
+    'text/calendar;charset=utf-8',
+  );
   toast(
     t('Open the file in Calendar and check the alert.', 'Otevřete soubor v kalendáři a ověřte upozornění.'),
   );

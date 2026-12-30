@@ -13,6 +13,7 @@ export const names = {
   colours: 'Barevné prádlo',
   darks: 'Džíny a tmavé mikiny',
   whites: 'Bílé a světlé prádlo',
+  sockWash: 'Samostatně světlé ponožky',
   sport: 'Sport a syntetika',
   shirts: 'Košile a halenky',
   towels: 'Ručníky a povlečení',

@@ -9,6 +9,7 @@ import {
   doseRows,
   products,
   build,
+  createSoak,
   programKey,
 } from './logic.js';
 import { LOADS } from './library.js';
@@ -63,18 +64,27 @@ export function validate(data) {
     );
     out.care[job] = date;
   }
-  check(data.presets.length <= 100);
-  out.presets = data.presets.map(({ name, id, kg, dirty, parts }) => {
+  const cleanPlan = ({ id, kg, dirty, parts, sockCondition }) => {
+    check(Array.isArray(parts) && parts.every((p) => items.some((i) => i[0] === p)));
     // Older backups filed a solo black T-shirt under Mixed darks.
     if (id === 'mixdark' && parts.length === 1 && parts[0] === 'tee') id = 'blackTee';
-    check(present(name) && load(id) && sizes(load(id)).includes(kg) && typeof dirty === 'boolean');
-    check(
-      parts.every((p) => items.some((i) => i[0] === p)) &&
-        build(parts).length === 1 &&
-        build(parts)[0].id === id,
-    );
-    return { name, id, kg, dirty, parts: unique(parts) };
+    check(load(id) && sizes(load(id)).includes(kg) && typeof dirty === 'boolean');
+    const groups = build(parts, sockCondition);
+    check(groups.length === 1 && groups[0].id === id && groups[0].sockCondition === sockCondition);
+    return { ...groups[0], kg, dirty };
+  };
+  check(data.presets.length <= 100);
+  out.presets = data.presets.map((preset) => {
+    check(present(preset.name));
+    return { name: preset.name, ...cleanPlan(preset) };
   });
+  // Backups from earlier versions have no soak field.
+  if (data.soak != null) {
+    const { plan, start, end } = data.soak;
+    check(timestamp(start) && timestamp(end) && plan.sockCondition === 'soak');
+    out.soak = createSoak(cleanPlan(plan), start);
+    check(out.soak.end === end);
+  }
   const cleanRun = ({ id, start, end, leave, cost }) => {
     check((id === null || load(id)) && timestamp(start) && timestamp(end) && end > start);
     check((leave === null || timestamp(leave)) && numeric(cost, 1e13));

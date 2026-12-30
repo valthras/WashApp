@@ -13,10 +13,22 @@ import {
   refreshSuggestions,
   pickItem,
   pickPlan,
+  changeSockCondition,
   presetHome,
 } from './home.js';
+import { soakDirections } from './prep.js';
 import { wash, resetChecks, tick, previewDose, setPlan, saveUsage } from './wash.js';
-import { timer, refreshTimer, previewTimer, startWash, submitTimer, stopTimer, reminder } from './timer.js';
+import {
+  timer,
+  refreshTimer,
+  previewTimer,
+  startWash,
+  submitTimer,
+  stopTimer,
+  reminder,
+  startSoak,
+  stopSoak,
+} from './timer.js';
 import { care, dueCount, logCare, settings, saveRates, saveProduct, backup, restore } from './preferences.js';
 import * as pwa from './pwa.js';
 
@@ -160,6 +172,14 @@ function dialog(content) {
   $('modal').showModal();
 }
 let pending;
+function openWash(plan) {
+  setPlan(plan);
+  go('load/' + plan.id);
+}
+function prepareSoak(plan) {
+  pending = plan;
+  dialog(soakDirections(plan));
+}
 const actions = {
   close: () => $('modal').close(),
   zoom: () => {
@@ -172,6 +192,24 @@ const actions = {
   },
   clear: () => pickItem(null),
   suggestions: () => $('suggestions').scrollIntoView(),
+  soakPreset: (b) => prepareSoak(state.presets[+b.dataset.index]),
+  startSoak: () => {
+    $('modal').close();
+    startSoak(pending);
+    $('activity').replaceChildren();
+    go('running');
+  },
+  skipSoak: () => {
+    $('modal').close();
+    openWash(pending);
+  },
+  finishSoak: () => {
+    const plan = stopSoak(true);
+    if (plan) openWash(plan);
+  },
+  cancelSoak: () => {
+    if (stopSoak(false)) render();
+  },
   preset: (b) => {
     pending = pickPlan(b.closest('form'));
     dialog(
@@ -198,7 +236,8 @@ const actions = {
     stopTimer(false);
     render();
   },
-  calendar: reminder,
+  calendar: () => reminder(state.run),
+  soakCalendar: () => reminder(state.soak),
   doneToday: (b) => {
     logCare(b.closest('form'), true);
     render(scrollY);
@@ -239,6 +278,7 @@ document.addEventListener('keydown', (e) => {
 });
 document.addEventListener('change', (e) => {
   const el = e.target;
+  if (el.name === 'sockCondition') changeSockCondition(el.value);
   if (el.classList.contains('task')) tick(el);
   if (el.id === 'restore') {
     restore(el.files[0]);
@@ -256,8 +296,8 @@ document.addEventListener('submit', (e) => {
   const f = e.target;
   if (f.classList.contains('suggestion')) {
     const plan = pickPlan(f);
-    setPlan(plan);
-    go('load/' + plan.id);
+    if (plan.sockCondition === 'soak') prepareSoak(plan);
+    else openWash(plan);
   }
   if (f.id === 'preset') {
     const name = f.elements.namedItem('name').value.trim();

@@ -19,13 +19,14 @@ import {
 import { DIAL } from './library.js';
 import { load, capacity, productFor, usageFor, programKey, estimate, dose } from './logic.js';
 import { garment } from './art.js';
-import { favorite, summary, weightSelect, lightSockTip } from './home.js';
+import { favorite, summary, weightSelect } from './home.js';
+import { lightSockTip } from './prep.js';
 import { machine } from './machine.js';
 import { washCs, warningsCs, optionalCs } from './cs.js';
 
 const choices = new Map();
-export function setPlan({ id, kg, dirty, parts }) {
-  choices.set(id, { kg, dirty, parts, kind: productFor(id, state) });
+export function setPlan({ id, kg, dirty, parts, sockCondition }) {
+  choices.set(id, { kg, dirty, parts, sockCondition, kind: productFor(id, state) });
 }
 export function clearPlans() {
   choices.clear();
@@ -50,7 +51,10 @@ function presses(L) {
   const steps = [
     t('Press <b>Zap/Vyp</b> under the dial.', 'Stiskněte <b>Zap/Vyp</b> pod voličem.'),
     t('Turn the dial to', 'Otočte volič na') + ' <b>' + DIAL[L.p] + '</b>.',
-    '<b>Teplota</b> · ' + L.t + ' °C',
+    '<b>Teplota</b> · ' +
+      L.t +
+      ' °C' +
+      (L.id === 'sockWash' ? t(' or lower as required by the care labels.', ' nebo méně podle štítků.') : ''),
     '<b>Odstředění</b> · ' + L.spin + ' ' + t('rpm', 'ot/min'),
   ];
   if (L.iron) steps.push(t('Press', 'Stiskněte') + ' <b>Snadné žehlení</b>.');
@@ -86,7 +90,11 @@ function costs(L) {
 export function wash(id) {
   const L = load(id),
     cs = washCs[id];
-  const choice = choices.get(id) || { kg: capacity(L), dirty: false, kind: productFor(id, state) };
+  const choice = choices.get(id) || {
+    kg: id === 'sockWash' ? 1 : capacity(L),
+    dirty: id === 'sockWash',
+    kind: productFor(id, state),
+  };
   const sensitive = ['wool', 'silk'].includes(id);
   const steps = [
     t('Check every care label and separate colours.', 'Zkontrolujte štítky a roztřiďte barvy.'),
@@ -95,7 +103,7 @@ export function wash(id) {
       ? ['Leave the prewash compartment empty for the automatic water-only prewash.']
       : []),
   ];
-  const sockTip = lightSockTip(id, choice.parts);
+  const sockTip = lightSockTip(choice.parts, choice.sockCondition);
   if (sockTip) steps.push(sockTip);
   const alt =
     L.alt != null

@@ -1,6 +1,6 @@
 # WashApp
 
-[Open WashApp](https://valthras.github.io/WashApp/) on your phone. The app is a pocket guide for the Electrolux EWS1266CI, with 19 wash profiles and all 14 dial programs. It does not connect to or control the washer.
+[Open WashApp](https://valthras.github.io/WashApp/) on your phone. The app is a pocket guide for the Electrolux EWS1266CI, with 20 wash profiles and all 14 dial programs. It does not connect to or control the washer.
 
 ## Install
 
@@ -14,13 +14,15 @@ Launch the installed app once online and wait for the offline indicator in the t
 - Search in English or Czech for a garment, stain or error code. Try **black wool socks**, **blood on sheets**, **ručník** or **E20**. Tap the heart to pin a wash.
 - In **Builder**, select your items. The app groups compatible profiles and flags separate washes. Set each group’s dry weight and soil level. Save a named preset for next time. Always follow the garment’s care label.
 - In **Cotton T-shirts**, choose regular cotton, Pima or both for each colour. Selecting all four gives two washes. Black tees use **Jeans** and white tees use **Bavlna**. Adding Pima sets that colour’s load to 30°C and 800 rpm. Regular tees alone use 1,000 rpm at 30°C for black or 40°C for white.
-- **Light socks** join the white T-shirt wash when selected together. Use a mesh bag for lightly worn, colourfast socks. Wash heavily soiled socks separately.
+- Select **Light socks** with regular white or white Pima tees in [Builder](https://valthras.github.io/WashApp/#build). Lightly worn, colourfast socks can join the tees in a mesh bag. Choose **Sweaty or visibly dirty** to soak just the socks in lukewarm water. Use **Start 30 min soak**, rinse well, then tap **Rinsed · open main wash**. Keep socks that release dye away from the whites. For heavy soil or hygiene concerns, use a separate full cycle at 60°C only if every sock label permits it. Otherwise lower the temperature to match the labels.
+- Look for preparation tips under the suggested program. They change with your selection, including advice for new denim, Pima cotton, towels, bedding and sportswear.
 - Under **Settings**, choose English or Czech, appearance, water hardness and products. Enter your own bottle’s doses by weight, soil level and water hardness. The initial Persil Sensitive values are from the supplied guide for normal soil in soft or medium water. Check the current bottle. The app leaves unknown doses blank. Wool and silk require appropriate specialist products.
 - For a cost estimate, enter the price per litre and utility rates in Kč/kWh and Kč/m³. Expand **Cost per wash** to enter or override consumption in kWh and litres. Guide figures are full-load estimates for matching programs and temperatures. The total excludes additives and appears only when all inputs are available.
 - Follow the preparation and dosing checklist, then the highlighted controls on the machine. Tap **Enlarge** and swipe to inspect the panel.
 - Start the timer with the remaining time on the display. Enter **1.49** for 1 hour 49 minutes. Pick **Today** or **Tomorrow** for a departure. Check the display again after 15 minutes. A timer uses the saved finish time and catches up when the app reopens. **Calendar reminder** downloads an ICS event. Import it and check the alert in your calendar. Change or remove the event there if the estimate changes.
 - Use **Mark done** to record a wash and see the monthly total for priced washes. In **Care**, log when maintenance was last done and see the next suggested date.
-- Settings, favourites, presets, maintenance dates, the active timer and up to 100 completed washes are stored locally in the current browser or installed app. There is no account or automatic sync. Use **Settings → Export backup** before switching phones, clearing site data or removing the app. **Restore** checks the JSON file and asks before replacing saved data. Keep backups private.
+- The soak timer works alongside the wash timer. Both resume after an offline restart. For an alert while WashApp is closed, import the relevant calendar reminder and enable its alert.
+- Settings, favourites, presets, maintenance dates, active timers and up to 100 completed washes are stored locally in the current browser or installed app. There is no account or automatic sync. Use **Settings → Export backup** before switching phones, clearing site data or removing the app. **Restore** checks the JSON file and asks before replacing saved data. Keep backups private.
 
 The interface, wash instructions and concise reference are available in English and Czech. The full original reference is in English. Product examples in that reference are independent of your saved settings.
 

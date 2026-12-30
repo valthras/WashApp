@@ -8,6 +8,7 @@ import {
   cottonTees,
   otherItems,
   build,
+  hasTeeSocks,
   capacity,
   sizes,
   dose,
@@ -15,6 +16,7 @@ import {
   unique,
 } from './logic.js';
 import { stainsCs } from './cs.js';
+import { sockQuestion, prepTip } from './prep.js';
 
 const filters = () => ({
   all: t('All loads', 'Vše'),
@@ -24,6 +26,7 @@ const filters = () => ({
 });
 const itemName = (i) => t(i[2], i[3]);
 const selection = new Set();
+let sockCondition = 'light';
 const options = new Map();
 // Keep weight and soil choices when a different tee changes the program settings.
 const basketKey = (id) => ({ blackTee: 'mixdark', whiteTee: 'pima' })[id] || id;
@@ -34,7 +37,8 @@ export function favorite(id) {
   return `<button class="favorite" data-fav="${id}" aria-pressed="${fav}" aria-label="${t('Favourite', 'Oblíbené')} · ${esc(title(load(id)))}">${icon('heart')}</button>`;
 }
 export function summary(L) {
-  return `<div class="specs"><span>${icon('temp')}${L.t}°C</span><span>${icon('spin')}${L.spin} ${t('rpm', 'ot.')}</span>${L.duration ? `<span>${icon('time')}${duration(L.duration)}</span>` : ''}</div>`;
+  const limit = L.id === 'sockWash' ? t('Up to ', 'Max. ') : '';
+  return `<div class="specs"><span>${icon('temp')}${limit}${L.t}°C</span><span>${icon('spin')}${L.spin} ${t('rpm', 'ot.')}</span>${L.duration ? `<span>${icon('time')}${duration(L.duration)}</span>` : ''}</div>`;
 }
 function card(L) {
   return `<article class="load-card"><a href="#load/${L.id}">${garment(L.id)}<div><h3>${title(L)}</h3><span class="program">${DIAL[L.p]}</span>${summary(L)}</div></a>${favorite(L.id)}</article>`;
@@ -66,7 +70,11 @@ function results() {
       (!query || p.name.toLowerCase().includes(query.toLowerCase()) || r.ids.includes(p.id))
         ? `<article class="tile"><h3>${esc(p.name)}</h3><p>${title(load(p.id))} · ${p.kg} kg · ${p.dirty ? t('Heavy soil', 'Silné znečištění') : t('Normal soil', 'Běžné znečištění')}</p>
     <p>${p.parts.map((id) => itemName(items.find((i) => i[0] === id))).join(', ')}</p>
-    <div class="actions">${link('load/' + p.id + '/preset/' + i, t('Use preset', 'Použít'), 'arrow', 'primary')}${btn('deletePreset', t('Delete', 'Smazat'), '', 'text', `data-index="${i}"`)}</div></article>`
+    <div class="actions">${
+      p.sockCondition === 'soak'
+        ? btn('soakPreset', t('Pre-soak socks', 'Namočit ponožky'), 'drop', 'primary', `data-index="${i}"`)
+        : link('load/' + p.id + '/preset/' + i, t('Use preset', 'Použít'), 'arrow', 'primary')
+    }${btn('deletePreset', t('Delete', 'Smazat'), '', 'text', `data-index="${i}"`)}</div></article>`
         : '',
     )
     .join('');
@@ -142,28 +150,38 @@ function teeButton(item) {
     <span>${colour}<small>${fabric}</small></span>${icon(selected ? 'check' : 'plus')}
   </button>`;
 }
-export function builder() {
-  const groups = build([...selection]);
+function basketJump(groups) {
   const jump =
     groups.length > 1
       ? t('Separate washes', 'Samostatná praní') + ' · ' + groups.length
-      : t('View wash', 'Zobrazit praní');
+      : hasTeeSocks([...selection])
+        ? t('Socks & wash', 'Ponožky a praní')
+        : t('View wash', 'Zobrazit praní');
+  return groups.length
+    ? btn('suggestions', jump, groups.length > 1 ? 'alert' : 'arrow', 'primary')
+    : `<h2>${t('In your basket', 'V koši')}</h2>`;
+}
+export function builder() {
+  const groups = build([...selection], sockCondition);
   return `${header(t('Build a wash', 'Návrh praní'), t('Pick what’s going in. Check colours and care labels before combining items.', 'Vyberte prádlo. Před praním zkontrolujte barvy a symboly na štítcích.'))}
-  <section class="tile"><div class="spread basket-head" aria-live="polite">${groups.length ? btn('suggestions', jump, groups.length > 1 ? 'alert' : 'arrow', 'primary') : `<h2>${t('In your basket', 'V koši')}</h2>`}${btn('clear', t('Clear', 'Vymazat'), '', 'text')}</div>
+  <section class="tile"><div class="spread basket-head" aria-live="polite"><div id="basketJump">${basketJump(groups)}</div>${btn('clear', t('Clear', 'Vymazat'), '', 'text')}</div>
     <h3 id="tee-heading">${t('Cotton T-shirts', 'Bavlněná trička')}</h3>
     <div class="choices tee-choices" role="group" aria-labelledby="tee-heading">${cottonTees.map(teeButton).join('')}</div>
     <p>${t('Same colour? Wash them together. Adding Pima sets the whole load to 30°C and 800 rpm.', 'Stejnou barvu perte společně. S bavlnou Pima se pro celou náplň nastaví 30 °C a 800 ot/min.')}</p>
     <h3 class="other-items">${t('Other items', 'Další prádlo')}</h3>
     <div class="choices">${otherItems.map((i) => `<button data-item="${i[0]}" aria-pressed="${selection.has(i[0])}">${icon(selection.has(i[0]) ? 'check' : 'plus')}${itemName(i)}</button>`).join('')}</div>
   </section>
-  <div id="suggestions" class="stack" aria-live="polite">${suggestions(groups)}</div>`;
+  <div id="suggestions" class="stack">
+    ${hasTeeSocks([...selection]) ? sockQuestion(sockCondition) : ''}
+    <div id="plans" class="stack" aria-live="polite">${suggestions(groups)}</div>
+  </div>`;
 }
-export function lightSockTip(id, parts = []) {
-  if (!['pima', 'whiteTee'].includes(id) || !parts.includes('lights')) return '';
-  return t(
-    'Put lightly worn, colourfast socks in a mesh bag. Wash heavily soiled socks or socks that bleed dye separately.',
-    'Lehce nošené stálobarevné ponožky dejte do síťky. Silně znečištěné ponožky nebo ty, které pouštějí barvu, perte zvlášť.',
-  );
+export function changeSockCondition(value) {
+  sockCondition = value;
+  const groups = build([...selection], sockCondition);
+  $('basketJump').innerHTML = basketJump(groups);
+  $('plans').innerHTML = suggestions(groups);
+  refreshSuggestions();
 }
 function suggestions(list) {
   if (!list.length)
@@ -174,18 +192,23 @@ function suggestions(list) {
     : `<div class="watch"><b>${t('Split into separate loads', 'Rozdělte prádlo')}</b>${t('Different fabrics, colours or wash settings. Wash these groups separately.', 'Různé materiály, barvy nebo nastavení. Tyto skupiny perte odděleně.')}</div>`;
   return `${list.length > 1 ? split : ''}
    ${list
-     .map(({ id, parts }) => {
+     .map((group) => {
+       const { id, parts } = group;
        const L = load(id),
-         choice = options.get(basketKey(id)),
-         tip = lightSockTip(id, parts);
-       return `<form class="tile stack suggestion" data-id="${id}">
+         choice = options.get(basketKey(id)) ?? {
+           kg: id === 'sockWash' ? 1 : capacity(L),
+           dirty: id === 'sockWash',
+         },
+         tip = prepTip(group);
+       const soak = group.sockCondition === 'soak';
+       return `<form class="tile stack suggestion" data-id="${id}" ${soak ? 'data-soak' : ''}>
      <div class="row">${garment(id)}<div><h2>${title(L)}</h2><p>${parts.map((k) => itemName(items.find((i) => i[0] === k))).join(' · ')}</p></div></div>
      <b>${DIAL[L.p]} · ${t('Up to', 'Max.')} ${capacity(L)} kg</b>${summary(L)}
-     ${tip ? `<p>${tip}</p>` : ''}
-     <div class="pair"><label>${t('Dry weight', 'Hmotnost')}<select name="kg">${weightSelect(L, choice?.kg || capacity(L))}</select></label>
-     <label>${t('Soiling', 'Znečištění')}<select name="dirt"><option value="0">${t('Normal', 'Běžné')}</option><option value="1" ${choice?.dirty ? 'selected' : ''}>${t('Heavy', 'Silné')}</option></select></label></div>
+     ${tip ? `<p class="prep-tip">${icon(id === 'sockWash' ? 'alert' : 'care')}<span>${tip}</span></p>` : ''}
+     <div class="pair"><label>${t('Dry weight', 'Hmotnost')}<select name="kg">${weightSelect(L, choice.kg)}</select></label>
+     <label>${t('Soiling', 'Znečištění')}<select name="dirt"><option value="0">${t('Normal', 'Běžné')}</option><option value="1" ${choice.dirty ? 'selected' : ''}>${t('Heavy', 'Silné')}</option></select></label></div>
      <p class="callout dose-text"></p>
-     <div class="actions"><button class="btn primary" type="submit">${t('Open wash', 'Otevřít praní')} ${icon('arrow')}</button>${btn('preset', t('Save preset', 'Uložit volbu'), 'bookmark')}</div></form>`;
+     <div class="actions"><button class="btn primary" type="submit">${soak ? t('Pre-soak socks', 'Namočit ponožky') : t('Open wash', 'Otevřít praní')} ${icon(soak ? 'drop' : 'arrow')}</button>${btn('preset', t('Save preset', 'Uložit volbu'), 'bookmark')}</div></form>`;
      })
      .join('')}`;
 }
@@ -198,6 +221,7 @@ export function refreshSuggestions() {
     options.set(basketKey(L.id), { kg, dirty });
     const ml = dose(L, kg, dirty, state);
     f.querySelector('.dose-text').textContent =
+      (f.hasAttribute('data-soak') ? t('Main wash · ', 'Hlavní praní · ') : '') +
       (state.shelf[kind].name || title(L) + ' · ' + t('specialist liquid', 'speciální gel')) +
       ' · ' +
       (ml ? ml + ' ml' : t('Check the label dose', 'Ověřte dávku na obalu'));
@@ -209,6 +233,7 @@ export function pickItem(id) {
     options.clear();
   } else if (selection.has(id)) selection.delete(id);
   else selection.add(id);
+  if (!hasTeeSocks([...selection])) sockCondition = 'light';
   const y = scrollY;
   $('view').innerHTML = builder();
   refreshSuggestions();
@@ -218,9 +243,8 @@ export function pickItem(id) {
 export function pickPlan(f) {
   const id = f.dataset.id;
   return {
-    id,
+    ...build([...selection], sockCondition).find((p) => p.id === id),
     kg: +f.kg.value,
     dirty: f.dirt.value === '1',
-    parts: build([...selection]).find((p) => p.id === id).parts,
   };
 }
