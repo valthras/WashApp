@@ -1,24 +1,36 @@
 # WashApp
 
-[Open WashApp](https://valthras.github.io/WashApp/) for a guide to the Electrolux EWS1266CI. Search by garment or stain in English or Czech, see which buttons to press, and check when a wash should finish.
+[Open WashApp](https://valthras.github.io/WashApp/) on your phone. The app is a pocket guide for the Electrolux EWS1266CI, with 17 wash profiles and all 14 dial programs. It does not connect to or control the washer.
 
-## Install on your phone
+## Install
 
-- **iPhone** — Open the link in Safari. Tap **Share → Add to Home Screen**, leave **Open as Web App** enabled if offered, and tap **Add**.
-- **Android** — Open the link in Chrome. Tap **Install** in the guide if available, or choose **Add to Home screen → Install** in the browser menu.
+- **iPhone** — In Safari, tap **Share → Add to Home Screen**, leave **Open as Web App** enabled if offered, and tap **Add**.
+- **Android** — In Chrome, choose **Add to Home screen → Install**. Some browsers also offer an install button in WashApp’s settings.
 
-Launch the installed app once while online and let it load. The guide, diagrams, calculator and fonts work offline. The two linked manuals require internet access. Active wash times are stored in the browser on your device.
+Launch the installed app once online and wait for the offline indicator in the top bar. The guide, diagrams, calculator and fonts work offline. The linked manuals require internet access. If you're upgrading from the first release, open it online, close all copies and reopen it. Subsequent updates offer an **Update now** button when ready. You can also check for updates in **Settings**.
+
+## Use it
+
+- Search in English or Czech for a garment, stain or error code. Try **black wool socks**, **blood on sheets**, **ručník** or **E20**. Tap the heart to pin a wash.
+- In **Builder**, select your items. The app groups compatible profiles and flags separate washes. Set each group’s dry weight and soil level. Save a named preset for next time. Always follow the garment’s care label.
+- Under **Settings**, choose English or Czech, appearance, water hardness and products. Enter your own bottle’s doses by weight, soil level and water hardness. The initial Persil Sensitive values are from the supplied guide for normal soil in soft or medium water. Check the current bottle. The app leaves unknown doses blank. Wool and silk require appropriate specialist products.
+- For a cost estimate, enter the price per litre and utility rates in Kč/kWh and Kč/m³. Expand **Cost per wash** to enter or override consumption in kWh and litres. Guide figures are full-load estimates for matching programs and temperatures. The total excludes additives and appears only when all inputs are available.
+- Follow the preparation and dosing checklist, then the highlighted controls on the machine. Tap **Enlarge** and swipe to inspect the panel.
+- Start the timer with the remaining time on the display. Enter **1.49** for 1 hour 49 minutes. Pick **Today** or **Tomorrow** for a departure. Check the display again after 15 minutes. A timer uses the saved finish time and catches up when the app reopens. **Calendar reminder** downloads an ICS event. Import it and check the alert in your calendar. Change or remove the event there if the estimate changes.
+- Use **Mark done** to record a wash and see the monthly total for priced washes. In **Care**, log when maintenance was last done and see the next suggested date.
+- Settings, favourites, presets, maintenance dates, the active timer and up to 100 completed washes are stored locally in the current browser or installed app. There is no account or automatic sync. Use **Settings → Export backup** before switching phones, clearing site data or removing the app. **Restore** checks the JSON file and asks before replacing saved data. Keep backups private.
+
+The interface, wash instructions and concise reference are available in English and Czech. The full original reference is in English. Product examples in that reference are independent of your saved settings.
 
 ## Develop and publish
 
-The site is plain HTML, CSS and JavaScript. From the repository root, run `python3 -m http.server 4174 --bind 127.0.0.1` and open the local server in a browser. Use localhost or HTTPS for the service worker.
+Use Node.js 22 or later for the checks, and Python 3 for the local server. No dependency installation or bundler is required.
 
-GitHub Pages serves the root of the `gh-pages` branch. Keep file references relative so they work under `/WashApp/`. When publishing changes to cached files, increment the version in `sw.js` and add any new offline assets to its file list. After an update downloads, close all open copies of the app and reopen it to use the new cache.
+1. Run `npm start` and open `http://127.0.0.1:4174/`. Use localhost or HTTPS for the service worker.
+2. After editing runtime files, run `npm run cache` to regenerate the list of offline assets and their revision in `sw.js`. Keep references relative so they work under `/WashApp/`.
+3. Run `npm test`. It checks search, compatibility, program limits, dosing, cost estimates, timing, calendar events, maintenance dates, backup validation, migration and the offline asset list.
+4. Commit the changes including `sw.js`. GitHub Pages serves the root of `gh-pages`. From a clean checkout of the intended release commit, `npm run publish:pages` checks the release and pushes it atomically to `main` and `gh-pages`. Verify **Actions → pages build and deployment** on GitHub.
 
-After testing and committing a release on `main`, run `git push origin main main:gh-pages` to publish the same revision to both branches. Check **Actions → pages build and deployment** on GitHub for the result.
+For a manual offline check, start a timer, wait for the offline indicator, disable the network and reload. Confirm the same finish time appears. Open a saved wash, check the dial and switch languages.
 
-## Offline check
-
-Load the site in a fresh browser profile. Confirm the service worker controls the page, open **Running**, and type `1.49`. Switch the browser offline and reload. The same finish time should appear. On **Wash**, search for `ručník` to open the towel settings. Check the dial, display and doses.
-
-The Latin and Latin Extended fonts are bundled from Fontsource 6.0.2 under the SIL Open Font License. See the licenses for [Archivo](fonts/archivo-LICENSE.txt) and [IBM Plex Mono](fonts/ibm-plex-mono-LICENSE.txt).
+The local fonts are bundled from Fontsource 6.0.2 under the SIL Open Font License. See the licenses for [Archivo](fonts/archivo-LICENSE.txt) and [IBM Plex Mono](fonts/ibm-plex-mono-LICENSE.txt).

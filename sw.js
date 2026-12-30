@@ -1,25 +1,52 @@
 // GitHub Pages projects share an origin. Only manage this app's own caches.
 const scope = self.registration.scope;
 const prefix = 'washapp:' + scope + ':';
-const cacheName = prefix + 'v1';
+const cacheName = prefix + 'v2-380b2e8975bc090a';
 const home = new URL('index.html', scope).href;
 const files = [
-  'index.html', 'styles.css', 'app.js', 'manifest.webmanifest',
-  'icons/washer.svg', 'icons/apple-touch-icon.png',
-  'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png',
-  'fonts/fonts.css',
-  'fonts/archivo-latin-standard-normal.woff2',
-  'fonts/archivo-latin-ext-standard-normal.woff2',
-  'fonts/ibm-plex-mono-latin-500-normal.woff2',
-  'fonts/ibm-plex-mono-latin-ext-500-normal.woff2',
-  'fonts/ibm-plex-mono-latin-600-normal.woff2',
-  'fonts/ibm-plex-mono-latin-ext-600-normal.woff2'
+  "app.js",
+  "art.js",
+  "common.js",
+  "cs.js",
+  "fonts/archivo-latin-ext-standard-normal.woff2",
+  "fonts/archivo-latin-standard-normal.woff2",
+  "fonts/fonts.css",
+  "fonts/ibm-plex-mono-latin-500-normal.woff2",
+  "fonts/ibm-plex-mono-latin-600-normal.woff2",
+  "fonts/ibm-plex-mono-latin-ext-500-normal.woff2",
+  "fonts/ibm-plex-mono-latin-ext-600-normal.woff2",
+  "guide.js",
+  "home.js",
+  "icons/apple-touch-icon.png",
+  "icons/icon-192.png",
+  "icons/icon-512.png",
+  "icons/laundry.svg",
+  "icons/maskable-512.png",
+  "icons/washer.svg",
+  "index.html",
+  "library.js",
+  "logic.js",
+  "machine.js",
+  "manifest.webmanifest",
+  "preferences.js",
+  "pwa.js",
+  "storage.js",
+  "styles.css",
+  "timer.js",
+  "ui.css",
+  "wash.js"
 ].map(file => new URL(file, scope).href);
+
+self.addEventListener('message', event => {
+  if (event.data === 'activate') event.waitUntil(self.skipWaiting());
+});
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(cacheName).then(cache =>
     cache.addAll(files.map(url => new Request(url, { cache: 'reload' })))
-  ));
+  ).then(async () => {
+    if (await caches.has(prefix + 'v1')) await self.skipWaiting();
+  }));
 });
 
 self.addEventListener('activate', event => {

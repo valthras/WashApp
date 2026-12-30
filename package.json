@@ -1,0 +1,11 @@
+{
+  "name": "washapp",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.js && node scripts/cache.mjs --check",
+    "start": "python3 -m http.server 4174 --bind 127.0.0.1",
+    "cache": "node scripts/cache.mjs",
+    "publish:pages": "npm test && git diff --quiet HEAD && git push --atomic origin HEAD:refs/heads/main HEAD:refs/heads/gh-pages"
+  }
+}

@@ -1,0 +1,221 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { LOADS, PROGS, STAINS } from '../library.js';
+import {
+  search,
+  load,
+  build,
+  defaults,
+  capacity,
+  sizes,
+  productFor,
+  dose,
+  usageFor,
+  programKey,
+  estimate,
+  minutes,
+  deadline,
+  timing,
+  calendar,
+  afterMonths,
+  dateKey,
+} from '../logic.js';
+import { validate, read, write } from '../storage.js';
+import { names } from '../common.js';
+import { washCs, stainsCs } from '../cs.js';
+
+test('All wash profiles have Czech text and fit the program limits', () => {
+  assert.equal(LOADS.length, 17);
+  assert.equal(PROGS.length, 14);
+  for (const L of LOADS) {
+    assert.ok(names[L.id] && washCs[L.id]);
+    assert.ok(capacity(L) > 0);
+    assert.ok(L.spin <= +PROGS[L.p][2]);
+    assert.ok(L.t <= parseInt(PROGS[L.p][0].split('–').at(-1)));
+    assert.equal(sizes(L).at(-1), capacity(L));
+  }
+  for (const [id] of STAINS) assert.ok(stainsCs[id]);
+});
+test('Sensitive fabrics take priority over colour, activity and garment', () => {
+  for (const q of ['black wool socks', 'vlněné ponožky', 'white merino gym shirt', 'cashmere sweater']) {
+    assert.deepEqual(search(q).ids, ['wool'], q);
+  }
+  for (const q of ['white silk blouse', 'černé hedvábí', 'silk shirt'])
+    assert.deepEqual(search(q).ids, ['silk']);
+  assert.deepEqual(search('wool and silk').ids, ['wool', 'silk']);
+});
+test('Search can return both treatment and garment', () => {
+  for (const [query, stain, wash] of [
+    ['blood on sheets', 'blood', 'towels'],
+    ['red wine on a white shirt', 'wine', 'shirts'],
+    ['coffee on white shirt', 'wine', 'shirts'],
+    ['grass on jeans', 'grass', 'darks'],
+    ['krev na tričku', 'blood', 'colours'],
+    ['coffee on silk', 'wine', 'silk'],
+  ]) {
+    const r = search(query);
+    assert.ok(r.ids.includes(wash), query);
+    assert.deepEqual(r.stains, [stain]);
+  }
+  assert.deepEqual(search('tea towels'), { ids: ['kitchen'], stains: [], help: [] });
+  assert.equal(search('stains').stains.length, STAINS.length);
+});
+test('Czech accents, garment synonyms, codes and empty results', () => {
+  assert.deepEqual(search('ručník'), search('rucnik'));
+  assert.deepEqual(search('Ručník').ids, ['towels']);
+  assert.deepEqual(search('gym clothes').ids, ['sport']);
+  assert.deepEqual(search('E 20').help, [{ page: 'trouble', spot: 'wrong' }]);
+  assert.equal(search('   ').ids.length, LOADS.length);
+  assert.deepEqual(search('xxxxzzzz').ids, []);
+});
+test('Builder splits incompatible loads without duplicating compatible items', () => {
+  assert.deepEqual(build(['gym', 'tee', 'gym', 'socks', 'underwear', 'merino', 'wool', 'towel', 'silk']), [
+    { id: 'mixdark', parts: ['tee', 'gym', 'socks', 'underwear'] },
+    { id: 'towels', parts: ['towel'] },
+    { id: 'wool', parts: ['wool', 'merino'] },
+    { id: 'silk', parts: ['silk'] },
+  ]);
+  assert.equal(build(['white', 'tee', 'jeans']).length, 3);
+  assert.deepEqual(build([]), []);
+});
+test('Bottle doses apply only to supported weights and conditions', () => {
+  const state = defaults(),
+    dark = load('mixdark');
+  assert.deepEqual(
+    sizes(dark).map((kg) => dose(dark, kg, false, state)),
+    [15, 15, 30, 45, 45, 45],
+  );
+  assert.equal(dose(load('sport'), 4, false, state), null);
+  assert.equal(dose(dark, 0, false, state), null);
+  assert.equal(dose(dark, 2, true, state), null);
+  state.water = 'hard';
+  assert.equal(dose(dark, 6, false, state), null);
+  state.shelf.colour.name = 'Test colour';
+  state.shelf.colour.hard = [18, 27, 51];
+  state.shelf.colour.softExtra = [11, 24, 49];
+  assert.equal(productFor(dark.id, state), 'colour');
+  assert.equal(dose(dark, 6, false, state), 51);
+  assert.equal(dose(dark, 3, true, state), null);
+  state.water = 'soft';
+  assert.equal(dose(dark, 3, true, state), 24);
+  assert.equal(dose(dark, 3, false, state), null);
+});
+test('Specialist detergents never inherit everyday doses', () => {
+  const state = defaults();
+  state.shelf.wool.name = 'Wool care';
+  state.shelf.wool.normal[0] = 10;
+  assert.equal(dose(load('wool'), 1, false, state), 10);
+  assert.equal(dose(load('wool'), 1, false, state, 'regular'), null);
+  assert.equal(dose(load('silk'), 1, false, state), null);
+  assert.equal(dose(load('silk'), 1, false, state, 'wool'), null);
+});
+test('Tariffs convert litres to cubic metres and millilitres to litres', () => {
+  const state = defaults(),
+    L = load('towels');
+  assert.deepEqual(usageFor(L, state), { power: 0.7, water: 44 });
+  assert.deepEqual(usageFor(load('sport'), state), { power: null, water: null });
+  state.usage[programKey(L)] = { power: 1, water: 50 };
+  const u = usageFor(L, state);
+  assert.deepEqual(estimate(u, { power: 6, water: 100 }, 30, 120), {
+    power: 6,
+    water: 5,
+    detergent: 3.6,
+    total: 14.6,
+  });
+  assert.equal(estimate(u, { power: 6, water: null }, 30, 120).total, null);
+  assert.equal(estimate(u, { power: 0, water: 0 }, 30, 0).total, 0);
+});
+test('Machine time is hours and minutes, never fractional hours', () => {
+  for (const input of ['1.49', '1,49', '1:49', '149', '1h49', '1 49']) assert.equal(minutes(input), 109);
+  assert.equal(minutes('26'), 26);
+  assert.equal(minutes('24:00'), 1440);
+  for (const input of ['0', '0.00', '1:60', '24:01', '1:9', '-1', '', null])
+    assert.equal(minutes(input), null, input);
+});
+test('Departures require an explicit future day, including over midnight', () => {
+  const now = +new Date(2026, 11, 31, 23, 50);
+  assert.equal(deadline('today', '', now), null);
+  for (const t of ['23:50', '00:30', '22:22', '25:30', '23:65', 'oops'])
+    assert.ok(Number.isNaN(deadline('today', t, now)), t);
+  assert.equal(deadline('tomorrow', '00:30', now), +new Date(2027, 0, 1, 0, 30));
+  assert.equal(deadline('today', '23:51', now), now + 60000);
+});
+test('A suspended timer catches up when resumed and expires gracefully', () => {
+  const run = { start: 60000, end: 180000, leave: 120000 };
+  assert.deepEqual(timing(run, 90000), { left: 90, progress: 0.25, expired: false, spare: -1 });
+  assert.deepEqual(timing(run, 200000), { left: 0, progress: 1, expired: true, spare: -1 });
+  assert.equal(timing(run, 0).progress, 0);
+});
+test('Calendar reminder is a portable UTC event at the estimated finish', () => {
+  const start = Date.UTC(2026, 11, 31, 23, 30);
+  const event = calendar({ start, end: start + 3600000 }, start);
+  assert.match(event, /DTSTART:20270101T003000Z\r\n/);
+  assert.match(event, /TRIGGER:PT0S\r\nACTION:DISPLAY/);
+  assert.ok(event.endsWith('END:VCALENDAR\r\n'));
+});
+test('Maintenance uses local month boundaries and leap years', () => {
+  assert.equal(dateKey(new Date(2026, 11, 31, 23, 59)), '2026-12-31');
+  assert.equal(afterMonths('2028-01-31', 1), '2028-02-29');
+  assert.equal(afterMonths('2025-11-30', 3), '2026-02-28');
+});
+test('Restore validates presets, history, dates and products before replacing data', () => {
+  const data = defaults();
+  data.presets.push({ name: 'Dark load', id: 'mixdark', parts: ['tee', 'gym'], kg: 3, dirty: false });
+  data.history.push({ id: 'silk', start: 100000, end: 200000, leave: null, cost: null });
+  data.care.pump = '2026-04-30';
+  assert.deepEqual(validate(JSON.parse(JSON.stringify(data))), data);
+  for (const corrupt of [
+    (d) => d.presets[0].parts.push('silk'),
+    (d) => (d.care.pump = '2026-02-31'),
+    (d) => (d.history[0].end = 1),
+    (d) => (d.shelf.regular.normal[0] = -1),
+    (d) => (d.rates.water = '123'),
+    (d) => (d.theme = 'oops'),
+    (d) => (d.version = 1),
+    (d) => (d.favorites = ['missing']),
+    (d) => (d.shelf.regular.name = '<'.repeat(100)),
+  ]) {
+    const copy = structuredClone(data);
+    corrupt(copy);
+    assert.throws(() => validate(copy));
+  }
+});
+test('Version 1 live timers migrate, expired ones stay closed', (t) => {
+  const store = new Map();
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    value: { getItem: (key) => store.get(key) || null, setItem: (key, v) => store.set(key, v) },
+  });
+  t.after(() => delete globalThis.localStorage);
+  store.set('laundry-run', JSON.stringify({ left: '30', stamp: Date.now() - 4000000 }));
+  assert.equal(read().run, null);
+  const stamp = Date.now();
+  store.set('laundry-run', JSON.stringify({ left: '1.49', stamp }));
+  const state = read();
+  assert.equal(state.run.end, (Math.floor(stamp / 60000) + 109) * 60000);
+  assert.ok(write(state));
+  assert.deepEqual(read(), state);
+});
+test('Colour conflicts exclude white loads and spin leads to the programs guide', () => {
+  for (const s of ['black shirt', 'red shirt', 'black pima', 'oil on a blue shirt']) {
+    assert.ok(!search(s).ids.some((id) => id === 'whites' || id === 'pima'));
+  }
+  assert.equal(search('odstřeďování').help[0].page, 'programs');
+});
+test('Every app icon and relative JS import is in the offline cache', async () => {
+  const { readFileSync, existsSync } = await import('node:fs');
+  const js = readFileSync('sw.js', 'utf8');
+  const assets = JSON.parse(js.match(/const files = (\[[\s\S]*?\])\.map/)[1]);
+  const manifest = JSON.parse(readFileSync('manifest.webmanifest', 'utf8'));
+  assert.equal(manifest.start_url, './');
+  assert.equal(manifest.scope, './');
+  assert.equal(manifest.display, 'standalone');
+  for (const entry of manifest.icons) assert.ok(assets.includes(entry.src.slice(2)), entry.src);
+  for (const file of assets) {
+    assert.ok(existsSync(file), file);
+    if (file.endsWith('.js')) {
+      for (const [, dep] of readFileSync(file, 'utf8').matchAll(/from ['"]\.\/([^'"]+)['"]/g))
+        assert.ok(assets.includes(dep), dep);
+    }
+  }
+});

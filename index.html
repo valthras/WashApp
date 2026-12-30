@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Electrolux Laundry System</title>
+<title>WashApp · Electrolux Laundry System</title>
 <meta name="description" content="Find your Electrolux EWS1266CI wash program, Czech dial settings and detergent doses. Estimate finish times and look up stains and care labels offline.">
 <meta name="theme-color" content="#0c0f15" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#f1f3f7" media="(prefers-color-scheme: light)">
@@ -17,54 +17,19 @@
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
 <link rel="stylesheet" href="./fonts/fonts.css">
 <link rel="stylesheet" href="./styles.css">
-<script defer src="./app.js"></script>
+<link rel="stylesheet" href="./ui.css">
+<script type="module" src="./app.js"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="cap" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--knob-a)"/><stop offset="1" style="stop-color:var(--knob-b)"/></linearGradient></defs></svg>
 
-<header class="top">
-  <div class="stripes" role="presentation"></div>
-  <div class="wrap head">
-    <div class="title-row">
-      <h1>Laundry System</h1>
-      <button type="button" id="install" aria-label="Install WashApp" hidden>
-        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-          <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-        <span>Install</span>
-      </button>
-    </div>
-    <p class="lede">Electrolux EWS1266CI, 6 kg, 1200 rpm. Names match the Czech labels on your machine.</p>
-    <p id="install-help" class="callout" hidden>In Safari, tap <b>Share</b>, then <b>Add to Home Screen</b>. Keep <b>Open as Web App</b> on if shown, then tap <b>Add</b>. Open WashApp once while online to save the guide for offline use.</p>
-  </div>
-</header>
-
-<nav class="tabbar" aria-label="Sections">
-  <div class="wrap tabs" role="tablist">
-    <button class="tab" id="tab-wash" data-tab="wash" role="tab" aria-controls="p-wash" aria-selected="true" type="button">Wash</button>
-    <button class="tab" id="tab-running" data-tab="running" role="tab" aria-controls="p-running" aria-selected="false" type="button">Running</button>
-    <button class="tab" id="tab-sort" data-tab="sort" role="tab" aria-controls="p-sort" aria-selected="false" type="button">Sort</button>
-    <button class="tab" id="tab-products" data-tab="products" role="tab" aria-controls="p-products" aria-selected="false" type="button">Products</button>
-    <button class="tab" id="tab-stains" data-tab="stains" role="tab" aria-controls="p-stains" aria-selected="false" type="button">Stains</button>
-    <button class="tab" id="tab-care" data-tab="care" role="tab" aria-controls="p-care" aria-selected="false" type="button">Care</button>
-  </div>
-</nav>
-
-<main>
-<!-- WASH -->
-<section class="panel" id="p-wash" role="tabpanel" aria-labelledby="tab-wash">
-  <div class="wrap">
-    <div class="finder">
-      <h2 id="find-h">What are you washing?</h2>
-      <div class="search">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
-        <input id="find" type="search" aria-labelledby="find-h" placeholder="Search: socks, ručník, duvet…" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search">
-      </div>
-      <div id="also" class="also" hidden></div>
-      <p id="nomatch" class="nomatch" hidden>Nothing matches that. Try one word, or read the care label on the <a href="#sort">Sort</a> tab.</p>
-    </div>
-    <div id="loads" class="groups"></div>
-
+<header id="top"></header>
+<div id="notices"></div>
+<div id="activity"></div>
+<main id="main">
+  <div id="view"><noscript>WashApp needs JavaScript. Pro používání aplikace zapněte JavaScript.</noscript></div>
+  <div id="reference" hidden lang="en">
+<section class="panel" id="p-programs" hidden><div class="wrap">
     <section class="blk">
       <h2>Adjust any load</h2>
       <div class="grid2">
@@ -110,19 +75,8 @@
 </section>
 
 <!-- RUNNING -->
-<section class="panel" id="p-running" role="tabpanel" aria-labelledby="tab-running" hidden>
+<section class="panel" id="p-trouble" hidden>
   <div class="wrap">
-    <section class="blk">
-      <h2>Will it be done in time?</h2>
-      <div class="box fit">
-        <div class="fields">
-          <label for="left">The display shows<input id="left" type="text" inputmode="decimal" placeholder="1.49" autocomplete="off" maxlength="5"></label>
-          <label for="leave">I need to leave at<input id="leave" type="time"></label>
-        </div>
-        <div class="verdict" id="verdict" role="status"></div>
-      </div>
-    </section>
-
     <section class="blk">
       <h2>What the display is telling you</h2>
       <figure class="machine solo" id="runfig" aria-hidden="true"></figure>
@@ -180,7 +134,7 @@
       <h2>When something’s wrong</h2>
       <dl class="box rows">
         <div class="fx"><dt><span class="code">E10</span>No water</dt><dd>Open the tap fully, check the hose for kinks and clean the inlet filter.</dd></div>
-        <div class="fx"><dt><span class="code">E20</span>Not draining</dt><dd>Clean the drain pump filter and check the drain hose for kinks.</dd></div>
+        <div class="fx"><dt><span class="code">E20</span>Not draining</dt><dd>Check the drain hose for kinks. Unplug the machine and let the water cool fully before cleaning the drain pump filter.</dd></div>
         <div class="fx"><dt><span class="code">E40</span>Door</dt><dd>Close the door firmly and check nothing is caught in the seal.</dd></div>
         <div class="fx"><dt>Door stays locked at the end</dt><dd>If the key is flashing, wait a few minutes. If there is water in the drum, a spin setting (Rinse hold or Extra silent) left it there on purpose. Press Start/Pauza to drain and spin, or run Odstřeďování/Vypouštění. It also drains by itself after about 18 hours, except on Vlna.</dd></div>
         <div class="fx"><dt>The buttons don’t react</dt><dd>The child lock may be on. A bracket with a padlock on the panel joins Předpírka and Snadné žehlení: press those two together until the lock symbol goes out.</dd></div>
@@ -192,7 +146,7 @@
 </section>
 
 <!-- SORT -->
-<section class="panel" id="p-sort" role="tabpanel" aria-labelledby="tab-sort" hidden>
+<section class="panel" id="p-sort" hidden>
   <div class="wrap">
     <section class="blk">
       <h2>The system</h2>
@@ -237,7 +191,7 @@
         <li>Close zips, hooks and poppers. Tie strings and belts.</li>
         <li>Turn inside out: jeans, darks, prints, wool and multi-layer items.</li>
         <li>Bras, tights and small items go in a mesh bag.</li>
-        <li>Treat stains first (see the <a href="#stains">Stains</a> tab).</li>
+        <li>Treat stains first (see the <a href="#stains">stain guide</a>).</li>
         <li>Shake each item out and load them one by one.</li>
         <li>Check nothing is caught between the door and the seal.</li>
       </ul>
@@ -265,24 +219,24 @@
 </section>
 
 <!-- PRODUCTS -->
-<section class="panel" id="p-products" role="tabpanel" aria-labelledby="tab-products" hidden>
+<section class="panel" id="p-products" hidden>
   <div class="wrap">
     <section class="blk">
-      <h2>On your shelf</h2>
-      <p class="intro">The three bottles you have, where each one goes and how much.</p>
+      <h2>Example products</h2>
+      <p class="intro">These bottles and doses are from the original guide. Check your current label before washing.</p>
       <div class="grid2">
         <article class="card">
-          <div class="top2"><h3><i class="pd dot-persil"></i>Persil Expert Sensitive</h3><span class="tag own">You have</span></div>
+          <div class="top2"><h3><i class="pd dot-persil"></i>Persil Expert Sensitive</h3><span class="tag own">Example</span></div>
           <p>At its best on whites, lights, towels and sheets. It has enzymes and optical brighteners, and no bleach, so whites also want Vanish. ECARF allergy-tested.</p>
           <dl class="kv"><dt>Dose</dt><dd><b>45 ml</b> for a normal load in soft or medium water, 30 ml for a half drum, 15 ml for 1–2 kg. Hard water or heavy dirt needs more: see the back label.</dd><dt>Goes in</dt><dd>Main wash, flap at B. If it’s too thick to pour freely, use a dosing ball in the drum.</dd><dt>Darks</dt><dd>It cleans them well. A colour gel keeps black black for longer.</dd><dt>Not for</dt><dd>Wool and silk</dd><dt>Avoid</dt><dd>Předpírka and Odložený start while it sits in the flap</dd></dl>
         </article>
         <article class="card">
-          <div class="top2"><h3><i class="pd dot-vanish"></i>Vanish Oxi Action liquid</h3><span class="tag own">You have</span></div>
+          <div class="top2"><h3><i class="pd dot-vanish"></i>Vanish Oxi Action liquid</h3><span class="tag own">Example</span></div>
           <p>The oxygen bleach your Persil lacks. It works from low temperatures on whites and colours.</p>
           <dl class="kv"><dt>In a wash</dt><dd><b>100 ml</b> in the main-wash compartment, together with the Persil. Stay below the flap’s max line.</dd><dt>On a stain</dt><dd><b>2 ml</b>, enough to cover it. Rub it in and wash within 10 minutes. Never let it dry on the fabric.</dd><dt>Soak</dt><dd><b>100 ml</b> in 4 litres of water at up to 40 °C. Colours up to 1 hour, whites up to 6.</dd><dt>Not for</dt><dd>Leather and dry-clean-only clothes. Keep it off metal zips and buttons.</dd><dt>Careful</dt><dd>It can seriously hurt eyes. Never mix it with chlorine bleach such as Savo.</dd></dl>
         </article>
         <article class="card">
-          <div class="top2"><h3><i class="pd dot-denkmit"></i>Denkmit Hygiene-Spüler</h3><span class="tag own">You have</span></div>
+          <div class="top2"><h3><i class="pd dot-denkmit"></i>Denkmit Hygiene-Spüler</h3><span class="tag own">Example</span></div>
           <p>A disinfecting rinse for when you can’t wash hot. Its label promises 99.9% of bacteria, plus fungi and certain viruses, from 20 °C.</p>
           <dl class="kv"><dt>Dose</dt><dd><b>75 ml</b> (the 1.5 l bottle holds 20)</dd><dt>Goes in</dt><dd>Softener compartment ✿, below the MAX line</dd><dt>Use for</dt><dd>Athlete’s foot, illness in the house, gym kit that still smells after a wash</dd><dt>Skip</dt><dd>Everyday loads. German consumer advisers say a healthy household doesn’t need one.</dd></dl>
         </article>
@@ -393,7 +347,7 @@
 </section>
 
 <!-- STAINS -->
-<section class="panel" id="p-stains" role="tabpanel" aria-labelledby="tab-stains" hidden>
+<section class="panel" id="p-stains" hidden>
   <div class="wrap">
     <section class="blk">
       <h2>Stain basics</h2>
@@ -408,13 +362,13 @@
     <section class="blk">
       <h2>By stain</h2>
       <div class="grid2" id="stains"></div>
-      <p class="watch"><b>Wool &amp; silk</b>Dab with wool detergent. Vanish liquid’s label allows both, but try it on a hidden seam first. No powders.</p>
+      <p class="watch"><b>Wool &amp; silk</b>Use only products labelled for the specific fabric. Test on a hidden seam first.</p>
     </section>
   </div>
 </section>
 
 <!-- CARE -->
-<section class="panel" id="p-care" role="tabpanel" aria-labelledby="tab-care" hidden>
+<section class="panel" id="p-care" hidden>
   <div class="wrap">
     <section class="blk">
       <h2>Keep the machine fresh</h2>
@@ -445,15 +399,17 @@
         <div class="fx"><dt>White marks on darks</dt><dd>Too much powder. Use a liquid for darks and lower the dose.</dd></div>
         <div class="fx"><dt>Stiff towels</dt><dd>Too much detergent or hard water. Use less, add Extra máchání, and shake the towels out before drying.</dd></div>
       </dl>
-      <p class="fine">Error codes, a locked door or buttons that don’t react are on the <a href="#running">Running</a> tab.</p>
+      <p class="fine">Error codes, a locked door or buttons that don’t react are in the <a href="#trouble">troubleshooting guide</a>.</p>
     </section>
   </div>
 </section>
-</main>
-
 <footer class="wrap foot">
   <p>Program limits, energy figures and care steps come from the <a href="https://doc.moyo.ua/484871_1581947262.pdf">Electrolux EWS1266CI manual</a> (Russian and Kazakh) and the <a href="https://dwn.alza.cz/manual/34153">English manual of the EWS1276CIU</a>, which has the same panel. Doses come from the product labels, and gym-kit advice from Gymshark’s care guide. Checked on 27 December 2026.</p>
   <p>Product names are examples from Czech, German and Austrian shops. When a garment’s care label disagrees with this guide, follow the label.</p>
 </footer>
+  </div>
+</main>
+<dialog id="modal"></dialog>
+<div id="toast" role="status"></div>
 </body>
 </html>
