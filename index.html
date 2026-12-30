@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Electrolux Laundry System</title>
+<meta name="description" content="Find your Electrolux EWS1266CI wash program, Czech dial settings and detergent doses. Estimate finish times and look up stains and care labels offline.">
+<meta name="theme-color" content="#0c0f15" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f1f3f7" media="(prefers-color-scheme: light)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="WashApp">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+<link rel="icon" type="image/svg+xml" href="./icons/washer.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="stylesheet" href="./fonts/fonts.css">
+<link rel="stylesheet" href="./styles.css">
+<script defer src="./app.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="cap" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--knob-a)"/><stop offset="1" style="stop-color:var(--knob-b)"/></linearGradient></defs></svg>
+
+<header class="top">
+  <div class="stripes" role="presentation"></div>
+  <div class="wrap head">
+    <div class="title-row">
+      <h1>Laundry System</h1>
+      <button type="button" id="install" aria-label="Install WashApp" hidden>
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+          <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Install</span>
+      </button>
+    </div>
+    <p class="lede">Electrolux EWS1266CI, 6 kg, 1200 rpm. Names match the Czech labels on your machine.</p>
+    <p id="install-help" class="callout" hidden>In Safari, tap <b>Share</b>, then <b>Add to Home Screen</b>. Keep <b>Open as Web App</b> on if shown, then tap <b>Add</b>. Open WashApp once while online to save the guide for offline use.</p>
+  </div>
+</header>
+
+<nav class="tabbar" aria-label="Sections">
+  <div class="wrap tabs" role="tablist">
+    <button class="tab" id="tab-wash" data-tab="wash" role="tab" aria-controls="p-wash" aria-selected="true" type="button">Wash</button>
+    <button class="tab" id="tab-running" data-tab="running" role="tab" aria-controls="p-running" aria-selected="false" type="button">Running</button>
+    <button class="tab" id="tab-sort" data-tab="sort" role="tab" aria-controls="p-sort" aria-selected="false" type="button">Sort</button>
+    <button class="tab" id="tab-products" data-tab="products" role="tab" aria-controls="p-products" aria-selected="false" type="button">Products</button>
+    <button class="tab" id="tab-stains" data-tab="stains" role="tab" aria-controls="p-stains" aria-selected="false" type="button">Stains</button>
+    <button class="tab" id="tab-care" data-tab="care" role="tab" aria-controls="p-care" aria-selected="false" type="button">Care</button>
+  </div>
+</nav>
+
+<main>
+<!-- WASH -->
+<section class="panel" id="p-wash" role="tabpanel" aria-labelledby="tab-wash">
+  <div class="wrap">
+    <div class="finder">
+      <h2 id="find-h">What are you washing?</h2>
+      <div class="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        <input id="find" type="search" aria-labelledby="find-h" placeholder="Search: socks, ručník, duvet…" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search">
+      </div>
+      <div id="also" class="also" hidden></div>
+      <p id="nomatch" class="nomatch" hidden>Nothing matches that. Try one word, or read the care label on the <a href="#sort">Sort</a> tab.</p>
+    </div>
+    <div id="loads" class="groups"></div>
+
+    <section class="blk">
+      <h2>Adjust any load</h2>
+      <div class="grid2">
+        <div class="card"><span class="kp">Předpírka</span><h3>Very dirty</h3><p>Mud, work clothes, kids’ play clothes. It needs powder in both compartments, because it can’t run with liquid in the flap. With Persil gel, skip it and treat the dirt with Vanish first.</p></div>
+        <div class="card"><span class="kp">Extra máchání</span><h3>Sensitive skin or a baby</h3><p>Adds rinses. Your Persil Sensitive is ECARF allergy-tested, so pair the two and skip softener. The manual also suggests it where the water is soft.</p></div>
+        <div class="card"><span class="kp">Odložený start</span><h3>Run it later</h3><p>Delays the start by 30 minutes to 20 hours. Powder only: the manual rules it out with liquid in the flap. With Persil gel, start the load yourself.</p></div>
+        <div class="card"><span class="kp">Snadné žehlení</span><h3>Fewer creases</h3><p>Washes more gently, spins slower and uses more water. Unload as soon as it finishes.</p></div>
+        <div class="card"><span class="kp">Time Manager − +</span><h3>Short on time</h3><p>Press − before Start/Pauza to shorten the program for lightly worn clothes. See the scale below.</p></div>
+        <div class="card"><span class="kp ghost">No button</span><h3>Small load</h3><p>Use about two-thirds of the detergent. The display first shows the time for a full drum and corrects it after about 15 minutes.</p></div>
+      </div>
+    </section>
+
+    <section class="blk">
+      <h2>Time Manager</h2>
+      <p class="intro">The − and + under the display shorten or lengthen the program. Press them after choosing the program and before Start/Pauza.</p>
+      <div class="scale">
+        <div class="card"><span class="kp">− all the way</span><h3>Shortest</h3><p>Only for freshening up lightly worn clothes.</p></div>
+        <div class="card"><span class="kp">− once or twice</span><h3>Shorter</h3><p>Small or lightly worn loads.</p></div>
+        <div class="card def"><span class="kp">No press</span><h3>Default</h3><p>Normal dirt, stains, sweaty kit, underwear, towels, bedding and kitchen cloths.</p></div>
+        <div class="card"><span class="kp">+ all the way</span><h3>Longest</h3><p>Best on Bavlna Eco when there’s no rush. Least energy, same result.</p></div>
+      </div>
+      <ul class="box rows">
+        <li><b>Where it works.</b> Look for the small clock with a ring of bars on the display. That ring is the Time Manager scale. Bavlna has it, and your December photo shows it on Jeans. If the ring isn’t there, that program has a fixed length.</li>
+        <li><b>Towels in a hurry?</b> Use Bavlna at 60 °C rather than shortening Bavlna Eco.</li>
+      </ul>
+    </section>
+
+    <section class="blk">
+      <h2>All 14 programs on your dial</h2>
+      <p class="callout"><b>Rule of thumb:</b> every program with an 800 rpm limit is a small-load program, 1–2 kg. That is the whole left side of the dial except Odstřeďování.</p>
+      <div class="box" id="progs"></div>
+      <p class="fine">From the program chart in the EWS1266CI manual. “Cold” is the lowest temperature setting.</p>
+    </section>
+
+    <section class="blk">
+      <h2>Eco or normal?</h2>
+      <p class="intro">Bavlna Eco at 60 °C uses less electricity than plain Bavlna at 40 °C. It just takes longer.</p>
+      <div class="box" id="energy"></div>
+      <p class="watch"><b>When the heat matters</b>The manual warns that the real water temperature can differ from the number you set, and eco programs tend to run cooler. After an illness, or with athlete’s foot, use plain Bavlna at 60 °C.</p>
+      <p class="fine">Manual figures for a full load with Time Manager at default.</p>
+    </section>
+  </div>
+</section>
+
+<!-- RUNNING -->
+<section class="panel" id="p-running" role="tabpanel" aria-labelledby="tab-running" hidden>
+  <div class="wrap">
+    <section class="blk">
+      <h2>Will it be done in time?</h2>
+      <div class="box fit">
+        <div class="fields">
+          <label for="left">The display shows<input id="left" type="text" inputmode="decimal" placeholder="1.49" autocomplete="off" maxlength="5"></label>
+          <label for="leave">I need to leave at<input id="leave" type="time"></label>
+        </div>
+        <div class="verdict" id="verdict" role="status"></div>
+      </div>
+    </section>
+
+    <section class="blk">
+      <h2>What the display is telling you</h2>
+      <figure class="machine solo" id="runfig" aria-hidden="true"></figure>
+      <ul class="marks">
+        <li><b class="bd">A</b><div><b>The blinking symbol is what it’s doing now.</b> Tub with II: washing. Tub with waves: rinsing. Spiral: spinning.</div></li>
+        <li><b class="bd">B</b><div><b>Time left.</b> 1.49 means 1 h 49. A flashing dot means it is still working the time out.</div></li>
+        <li><b class="bd">C</b><div><b>Key: the door is locked.</b> At the end it flashes for a few minutes. When it goes out, you can open the door.</div></li>
+        <li><b class="bd">D</b><div><b>Clock with a ring: Time Manager.</b> It shows how long a version of the program you chose.</div></li>
+        <li><b class="bd">E</b><div><b>Light over Start/Pauza.</b> Steady while the program runs, flashing when it waits for you, off at the end.</div></li>
+      </ul>
+    </section>
+
+    <section class="blk" id="cut">
+      <h2>Cut it short or stop it</h2>
+      <p class="intro">Zap/Vyp is the button under the dial. Time Manager only works before the start, so this is the way to end a wash early.</p>
+      <div class="card">
+        <h3>Skip the rest of the wash</h3>
+        <p>For when the tub with II is blinking and it has washed for at least half an hour.</p>
+        <ol class="do">
+          <li><span>Hold <b>Zap/Vyp</b> for a few seconds until the display goes off. The water stays in and the door stays locked.</span></li>
+          <li><span>Press <b>Zap/Vyp</b> again to switch it back on.</span></li>
+          <li><span>Turn the dial to <b>Máchání</b> and check the time it shows.</span></li>
+          <li><span>Set <b>Odstředění</b> to what the load needs, such as 800.</span></li>
+          <li><span>Press <b>Start/Pauza</b>. It drains, rinses and spins.</span></li>
+        </ol>
+      </div>
+      <div class="card">
+        <h3>It’s already rinsing</h3>
+        <p>The tub with waves is blinking. Let it finish if you can: Máchání would start the rinsing again from the beginning.</p>
+        <p>Out of time? Follow the same steps with <b>Odstřeďování/Vypouštění</b>. It drains and spins straight away, but some detergent stays in the clothes, so rinse them later.</p>
+      </div>
+      <div class="grid2">
+        <div class="card">
+          <h3>Stop and empty it</h3>
+          <p>Hold Zap/Vyp, press it again, then run <b>Odstřeďování/Vypouštění</b>. To drain without spinning, choose no spin. When the key goes out, open the door.</p>
+        </div>
+        <div class="card">
+          <h3>Add a forgotten sock</h3>
+          <p>Save it for next time. Start/Pauza only pauses. To open the door, the manual has you cancel: hold Zap/Vyp, wait a few minutes, open, close, then set the program again from the start. With hot or high water the door stays locked.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="blk">
+      <h2>Is this normal?</h2>
+      <dl class="box rows">
+        <div class="fx"><dt>It takes over 3 hours</dt><dd>Yes, for a full drum on Bavlna: 2 h 55 at 40 °C and 3 h 15 at 60 °C. A small load should get shorter after about 15 minutes. If it doesn’t, open the tap fully and use less detergent, because slow filling and extra foam both add time.</dd></div>
+        <div class="fx"><dt>The countdown stands still</dt><dd>Yes, while it fills, heats the water or spreads out an unbalanced load. Give it 20–30 minutes.</dd></div>
+        <div class="fx"><dt>The time suddenly drops</dt><dd>Yes. The first number is for a full drum. About 15 minutes in, the machine fits it to your load.</dd></div>
+        <div class="fx"><dt>The drum barely turns</dt><dd>Yes on Vlna. It moves that slowly to protect wool.</dd></div>
+      </dl>
+    </section>
+
+    <section class="blk" id="wrong">
+      <h2>When something’s wrong</h2>
+      <dl class="box rows">
+        <div class="fx"><dt><span class="code">E10</span>No water</dt><dd>Open the tap fully, check the hose for kinks and clean the inlet filter.</dd></div>
+        <div class="fx"><dt><span class="code">E20</span>Not draining</dt><dd>Clean the drain pump filter and check the drain hose for kinks.</dd></div>
+        <div class="fx"><dt><span class="code">E40</span>Door</dt><dd>Close the door firmly and check nothing is caught in the seal.</dd></div>
+        <div class="fx"><dt>Door stays locked at the end</dt><dd>If the key is flashing, wait a few minutes. If there is water in the drum, a spin setting (Rinse hold or Extra silent) left it there on purpose. Press Start/Pauza to drain and spin, or run Odstřeďování/Vypouštění. It also drains by itself after about 18 hours, except on Vlna.</dd></div>
+        <div class="fx"><dt>The buttons don’t react</dt><dd>The child lock may be on. A bracket with a padlock on the panel joins Předpírka and Snadné žehlení: press those two together until the lock symbol goes out.</dd></div>
+        <div class="fx"><dt>An option won’t switch on</dt><dd>That program doesn’t have it.</dd></div>
+        <div class="fx"><dt>It won’t spin</dt><dd>The load is unbalanced or too small. Spread it out or add a towel, then run Odstřeďování.</dd></div>
+      </dl>
+    </section>
+  </div>
+</section>
+
+<!-- SORT -->
+<section class="panel" id="p-sort" role="tabpanel" aria-labelledby="tab-sort" hidden>
+  <div class="wrap">
+    <section class="blk">
+      <h2>The system</h2>
+      <ul class="box rows">
+        <li><b>Three hampers.</b> Whites and lights, colours and darks, and a bag for delicates. Towels and sheets get a fixed day instead.</li>
+        <li><b>Hot for hygiene.</b> Towels, sheets, white underwear, socks and kitchen cloths: 60 °C with universal powder, or Persil plus Vanish.</li>
+        <li><b>Cool for clothes.</b> Colours and darks: 30–40 °C with a colour gel. Your Persil will do until you have one.</li>
+        <li><b>Left side of the dial means small loads.</b> Spodní prádlo, Hedvábí, Záclony, Lůžkoviny, Osvěžení and Krátký take 1–2 kg. So does Vlna on the right.</li>
+        <li><b>Shorten only light loads.</b> Time Manager − for small or lightly worn loads. Hygiene washes stay at default.</li>
+        <li><b>Once a month, run it empty at 90 °C.</b> And leave the door ajar after every wash.</li>
+        <li><b>Your three bottles.</b> Persil Sensitive is the detergent, except for wool and silk. Vanish pink keeps whites white and lifts stains. The Hygiene-Spüler is for athlete’s foot, illness and kit that still smells.</li>
+      </ul>
+    </section>
+
+    <section class="blk">
+      <h2>Three hampers and a fixed day</h2>
+      <div class="grid2">
+        <div class="card"><h3><span class="sw white"></span>Whites &amp; lights</h3><p>White and pale cotton, cotton underwear, socks, white shirts.</p><p class="wash"><span class="prog">Bavlna</span> 40–60 °C with universal powder, or Persil plus Vanish</p></div>
+        <div class="card"><h3><span class="sw navy"></span>Colours &amp; darks</h3><p>Everyday clothes, jeans and sportswear. Let sweaty kit dry before it goes in.</p><p class="wash">Dark tees, gym kit, dark underwear and socks go together on <span class="prog">Jeans</span> at 30 °C. Jeans get their own load on the same program. Brighter colours go on <span class="prog">Bavlna</span> at 40 °C.</p></div>
+        <div class="card"><h3><span class="sw mesh"></span>Delicates bag</h3><p>Wool, bras, silk and viscose. A mesh bag or a small basket is enough.</p><p class="wash"><span class="prog">Vlna</span>, <span class="prog">Spodní prádlo</span>, <span class="prog">Hedvábí</span> or <span class="prog">Jemné</span> at 30 °C. Wool and silk need a wool detergent; Persil is fine for the rest.</p></div>
+        <div class="card"><h3><span class="sw stripe"></span>No hamper: towels &amp; sheets</h3><p>Collect towels and strip the bed on a fixed day of the week.</p><p class="wash"><span class="prog">Bavlna Eco</span> 60 °C with universal powder, or Persil plus Vanish</p></div>
+      </div>
+    </section>
+
+    <section class="blk">
+      <h2>Suggested rhythm</h2>
+      <div class="box rows">
+        <div class="rh"><span>Towels</span><span>weekly</span></div>
+        <div class="rh"><span>Kitchen cloths</span><span>weekly, with the towels</span></div>
+        <div class="rh"><span>Bed linen</span><span>every 1–2 weeks</span></div>
+        <div class="rh"><span>Whites</span><span>when the hamper is full</span></div>
+        <div class="rh"><span>Colours &amp; darks</span><span>when the hamper is full</span></div>
+        <div class="rh"><span>Delicates</span><span>once about 1 kg has built up</span></div>
+        <div class="rh"><span>Maintenance wash</span><span>monthly</span></div>
+      </div>
+    </section>
+
+    <section class="blk">
+      <h2>Before every load</h2>
+      <ul class="pts">
+        <li>Empty pockets. Tissues shred over everything, and coins and hair clips damage the drum.</li>
+        <li>Close zips, hooks and poppers. Tie strings and belts.</li>
+        <li>Turn inside out: jeans, darks, prints, wool and multi-layer items.</li>
+        <li>Bras, tights and small items go in a mesh bag.</li>
+        <li>Treat stains first (see the <a href="#stains">Stains</a> tab).</li>
+        <li>Shake each item out and load them one by one.</li>
+        <li>Check nothing is caught between the door and the seal.</li>
+      </ul>
+    </section>
+
+    <section class="blk">
+      <h2>How full is full?</h2>
+      <div class="drums" id="drums"></div>
+      <div class="chips" aria-label="Approximate dry weights">
+        <span class="chip">T-shirt <b>0.2 kg</b></span>
+        <span class="chip">Jumper <b>0.4 kg</b></span>
+        <span class="chip">Bath towel <b>0.6 kg</b></span>
+        <span class="chip">Jeans <b>0.7 kg</b></span>
+        <span class="chip">Double bedding set <b>1.5–2 kg</b></span>
+      </div>
+      <p class="fine">Rough dry weights. A 1 kg program fits about five T-shirts.</p>
+    </section>
+
+    <section class="blk">
+      <h2>Read the care label</h2>
+      <p class="intro">The tub tells you the program. The other symbols tell you which products and drying are safe.</p>
+      <div class="labgrps" id="labels"></div>
+    </section>
+  </div>
+</section>
+
+<!-- PRODUCTS -->
+<section class="panel" id="p-products" role="tabpanel" aria-labelledby="tab-products" hidden>
+  <div class="wrap">
+    <section class="blk">
+      <h2>On your shelf</h2>
+      <p class="intro">The three bottles you have, where each one goes and how much.</p>
+      <div class="grid2">
+        <article class="card">
+          <div class="top2"><h3><i class="pd dot-persil"></i>Persil Expert Sensitive</h3><span class="tag own">You have</span></div>
+          <p>At its best on whites, lights, towels and sheets. It has enzymes and optical brighteners, and no bleach, so whites also want Vanish. ECARF allergy-tested.</p>
+          <dl class="kv"><dt>Dose</dt><dd><b>45 ml</b> for a normal load in soft or medium water, 30 ml for a half drum, 15 ml for 1–2 kg. Hard water or heavy dirt needs more: see the back label.</dd><dt>Goes in</dt><dd>Main wash, flap at B. If it’s too thick to pour freely, use a dosing ball in the drum.</dd><dt>Darks</dt><dd>It cleans them well. A colour gel keeps black black for longer.</dd><dt>Not for</dt><dd>Wool and silk</dd><dt>Avoid</dt><dd>Předpírka and Odložený start while it sits in the flap</dd></dl>
+        </article>
+        <article class="card">
+          <div class="top2"><h3><i class="pd dot-vanish"></i>Vanish Oxi Action liquid</h3><span class="tag own">You have</span></div>
+          <p>The oxygen bleach your Persil lacks. It works from low temperatures on whites and colours.</p>
+          <dl class="kv"><dt>In a wash</dt><dd><b>100 ml</b> in the main-wash compartment, together with the Persil. Stay below the flap’s max line.</dd><dt>On a stain</dt><dd><b>2 ml</b>, enough to cover it. Rub it in and wash within 10 minutes. Never let it dry on the fabric.</dd><dt>Soak</dt><dd><b>100 ml</b> in 4 litres of water at up to 40 °C. Colours up to 1 hour, whites up to 6.</dd><dt>Not for</dt><dd>Leather and dry-clean-only clothes. Keep it off metal zips and buttons.</dd><dt>Careful</dt><dd>It can seriously hurt eyes. Never mix it with chlorine bleach such as Savo.</dd></dl>
+        </article>
+        <article class="card">
+          <div class="top2"><h3><i class="pd dot-denkmit"></i>Denkmit Hygiene-Spüler</h3><span class="tag own">You have</span></div>
+          <p>A disinfecting rinse for when you can’t wash hot. Its label promises 99.9% of bacteria, plus fungi and certain viruses, from 20 °C.</p>
+          <dl class="kv"><dt>Dose</dt><dd><b>75 ml</b> (the 1.5 l bottle holds 20)</dd><dt>Goes in</dt><dd>Softener compartment ✿, below the MAX line</dd><dt>Use for</dt><dd>Athlete’s foot, illness in the house, gym kit that still smells after a wash</dd><dt>Skip</dt><dd>Everyday loads. German consumer advisers say a healthy household doesn’t need one.</dd></dl>
+        </article>
+        <article class="card">
+          <h3>What to buy next</h3>
+          <ol class="do">
+            <li><span><b>A colour gel</b>, since you wash darks often. It leaves out the brighteners and bleach meant for whites. dm’s Denkmit Color Ultra Sensitive also has no perfume or dyes. Persil Color and Ariel Color are the usual brands.</span></li>
+            <li><span><b>A wool detergent</b> before you wash any jumper, cashmere or silk. Perwoll Renew Wool, or Denkmit’s wool lotion.</span></li>
+            <li><span><b>Persil Sensitive again</b> when it runs out, for whites, towels and sheets. Ariel Sensitive Skin gel is a close swap and goes in the same place.</span></li>
+          </ol>
+        </article>
+      </div>
+    </section>
+
+    <section class="blk">
+      <h2>The full shelf</h2>
+      <p class="intro">The five products this system is built on, plus upkeep. Brands are examples from Czech shops, and dm’s and Rossmann’s own brands (Denkmit, Domol) are cheaper. The Czech line is what to look for on the pack.</p>
+      <div class="grid2">
+        <article class="card">
+          <div class="top2"><h3>Universal powder</h3><span class="tag">Essential</span></div>
+          <p class="cz">univerzální prací prášek</p>
+          <p>The hot-wash workhorse. Its oxygen bleach and enzymes keep whites white and towels hygienic.</p>
+          <dl class="kv"><dt>For</dt><dd>Whites, towels, bed linen, kitchen cloths</dd><dt>Goes in</dt><dd>Main-wash compartment, flap at A</dd><dt>Not for</dt><dd>Bright colours, wool, silk</dd><dt>Try</dt><dd>Persil or Ariel powder, Denkmit, Domol</dd></dl>
+          <p class="have no"><i class="pd dot-none"></i>Persil plus Vanish stands in for it</p>
+        </article>
+        <article class="card">
+          <div class="top2"><h3>Colour detergent</h3><span class="tag">Essential</span></div>
+          <p class="cz">prací gel na barevné prádlo</p>
+          <p>For everything you wear in colour. No bleach and no optical brighteners, so colours and black hold longer.</p>
+          <dl class="kv"><dt>For</dt><dd>Colours, darks, sportswear, shirts, synthetics</dd><dt>Goes in</dt><dd>Flap at B if it pours easily. A thick gel goes in a dosing ball in the drum.</dd><dt>Try</dt><dd>Denkmit Color Ultra Sensitive, Persil Color, Ariel Color, Perwoll Renew Blossom</dd></dl>
+          <p class="have miss"><i class="pd dot-gap"></i>Worth buying next. Persil Sensitive will do until then.</p>
+        </article>
+        <article class="card">
+          <div class="top2"><h3>Wool &amp; delicates detergent</h3><span class="tag">Essential</span></div>
+          <p class="cz">na vlnu, hedvábí a jemné prádlo</p>
+          <p>Gentle and enzyme-free. The enzymes in normal detergent digest the protein that wool and silk are made of.</p>
+          <dl class="kv"><dt>For</dt><dd>Wool, cashmere, silk, bras, delicates</dd><dt>Goes in</dt><dd>Main-wash compartment, flap at B</dd><dt>Try</dt><dd>Perwoll Renew Wool or Renew Delicates</dd></dl>
+          <p class="have miss"><i class="pd dot-gap"></i>Missing from your shelf</p>
+        </article>
+        <article class="card">
+          <div class="top2"><h3>Oxygen stain remover</h3><span class="tag">Essential</span></div>
+          <p class="cz">odstraňovač skvrn s aktivním kyslíkem</p>
+          <p>A chlorine-free booster for stains, greying and smells. Pink packs are for colours, white ones for whites.</p>
+          <dl class="kv"><dt>Powder</dt><dd>A scoop in the drum with your detergent, or a soak: one scoop per 4 litres, colours up to 1 hour, whites up to 6. Not for wool or silk.</dd></dl>
+          <p class="have"><i class="pd dot-vanish"></i>Yours: Vanish liquid, pink</p>
+        </article>
+        <article class="card">
+          <div class="top2"><h3>Gall soap</h3><span class="tag">Essential</span></div>
+          <p class="cz">žlučové mýdlo</p>
+          <p>A cheap bar that shifts grease, sweat, collar rings, blood, grass and make-up before the wash.</p>
+          <dl class="kv"><dt>How</dt><dd>Wet the stain with cold water, rub the bar in, wait about 15 minutes, then wash.</dd><dt>Try</dt><dd>Domol or Tierra Verde bars. Dr. Beckmann and Frosch make spray versions.</dd></dl>
+          <p class="have no"><i class="pd dot-none"></i>Vanish handles most stains without it</p>
+        </article>
+        <article class="card">
+          <div class="top2"><h3>Washing-machine cleaner</h3><span class="tag up">Upkeep</span></div>
+          <p class="cz">čistič pračky</p>
+          <p>Clears limescale, detergent residue and smells. The manual recommends a descaler if your water is medium or hard.</p>
+          <dl class="kv"><dt>How</dt><dd>Every 1–2 months in an empty machine, following the pack.</dd><dt>Try</dt><dd>Dr. Beckmann washing-machine cleaner</dd></dl>
+          <p class="have no"><i class="pd dot-none"></i>The monthly 90 °C wash does most of the job</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="blk">
+      <h2>Nice to have</h2>
+      <div class="box rows">
+        <div class="opt"><span class="nm">Mesh laundry bags <span class="cz">síťky na praní</span></span><p>For bras, tights, socks and small items. Two or three are enough.</p></div>
+        <div class="opt"><span class="nm">Fabric softener <span class="cz">aviváž</span></span><p>Only if you like the feel. Never on towels, sportswear, microfibre, wool or down. Fill ✿ no higher than MAX.</p></div>
+        <div class="opt"><span class="nm">Colour-catcher sheets <span class="cz">ubrousky proti zabarvení</span></span><p>For new dark items, or a mixed load in a pinch. K2r Colour Catcher is one.</p></div>
+        <div class="opt"><span class="nm">Sport detergent</span><p>Worth it if you wash gym kit every week, for example Perwoll Renew Sport.</p></div>
+        <div class="opt"><span class="nm">Black detergent</span><p>For black and navy, for example Perwoll Renew Black. A colour gel does nearly the same job.</p></div>
+        <div class="opt"><span class="nm">Fragrance-free detergent</span><p>For allergies or a baby in the house. Persil Sensitive still has a mild perfume.</p></div>
+        <div class="opt"><span class="nm">Water softener <span class="cz">změkčovač vody</span></span><p>The manual suggests one, such as Calgon, if your water is medium or hard. Check your hardness first.</p></div>
+      </div>
+    </section>
+
+    <section class="blk">
+      <h2>Where it goes</h2>
+      <div class="box rows">
+        <div class="slot"><span class="nm">Main wash</span><div><p>The compartment with the movable flap.</p><p><b>Liquid:</b> flap at B, where it holds the liquid until the wash starts. Persil goes here, and Vanish with it. If both don’t fit under the max line, use the Vanish on the stains or as a soak instead.</p><p><b>Powder:</b> flap at A, the factory setting.</p></div></div>
+        <div class="slot"><span class="nm">Prewash</span><div><p>Only when Předpírka is on. Leave it empty for Záclony.</p></div></div>
+        <div class="slot"><span class="nm">Softener ✿</span><div><p>Fill it before you start, never above MAX. The Hygiene-Spüler goes here instead of softener.</p></div></div>
+        <div class="slot"><span class="nm">Drum</span><div><p>Pods (at the back, before the laundry), thick gel in a dosing ball, a colour-catcher sheet.</p></div></div>
+      </div>
+      <p class="watch"><b>From the manual</b>With liquid in the flap: no thick or jelly-like detergent, nothing above the max level, and no Předpírka or Odložený start.</p>
+    </section>
+
+    <section class="blk">
+      <h2>How much</h2>
+      <p class="intro">Packs give doses for soft, medium and hard water (měkká, středně tvrdá, tvrdá voda). Your water company publishes yours, usually in mmol/l.</p>
+      <div class="hard">
+        <div class="card"><b>Soft</b><span>&lt; 1.5 mmol/l</span><i>&lt; 8.4 °dH</i></div>
+        <div class="card"><b>Medium</b><span>1.5–2.5</span><i>8.4–14 °dH</i></div>
+        <div class="card"><b>Hard</b><span>&gt; 2.5</span><i>&gt; 14 °dH</i></div>
+      </div>
+      <div class="box rows">
+        <div class="dose"><b>Full drum<small>Bavlna, Bavlna Eco, Jeans</small></b><span><strong>45 ml</strong> of Persil, or the pack’s normal dose</span></div>
+        <div class="dose"><b>Half drum<small>Syntetické, Jemné</small></b><span><strong>30 ml</strong>, about two-thirds</span></div>
+        <div class="dose"><b>1–2 kg programs<small>Vlna, Hedvábí, Spodní prádlo, Krátký…</small></b><span><strong>15 ml</strong>, about a third</span></div>
+        <div class="dose"><b>Very dirty, or hard water<small>any program</small></b><span>The higher dose on the back label</span></div>
+      </div>
+      <div class="grid2">
+        <div class="card"><h3>Too much</h3><p>Foam left at the end, longer washes, stiff towels, white marks on darks, a smelly machine.</p></div>
+        <div class="card"><h3>Too little</h3><p>Grey whites, a stale smell, greasy residue in the drum.</p></div>
+      </div>
+    </section>
+  </div>
+</section>
+
+<!-- STAINS -->
+<section class="panel" id="p-stains" role="tabpanel" aria-labelledby="tab-stains" hidden>
+  <div class="wrap">
+    <section class="blk">
+      <h2>Stain basics</h2>
+      <ul class="box rows">
+        <li><b>Treat it fresh.</b> Blot it. Hard scrubbing spreads the stain and roughens the fabric.</li>
+        <li><b>Start with cold water.</b> Heat sets blood, egg, milk and sweat.</li>
+        <li><b>Test first.</b> Try any remover on a hidden seam.</li>
+        <li><b>Vanish: 10 minutes at most.</b> Cover the stain with about 2 ml, rub it in, then wash. Don’t let it dry on the fabric.</li>
+        <li><b>Check before drying.</b> A dryer or an iron makes a stain permanent.</li>
+      </ul>
+    </section>
+    <section class="blk">
+      <h2>By stain</h2>
+      <div class="grid2" id="stains"></div>
+      <p class="watch"><b>Wool &amp; silk</b>Dab with wool detergent. Vanish liquid’s label allows both, but try it on a hidden seam first. No powders.</p>
+    </section>
+  </div>
+</section>
+
+<!-- CARE -->
+<section class="panel" id="p-care" role="tabpanel" aria-labelledby="tab-care" hidden>
+  <div class="wrap">
+    <section class="blk">
+      <h2>Keep the machine fresh</h2>
+      <div class="grid2">
+        <div class="card"><span class="when">After every wash</span><ul class="pts">
+          <li>Unload straight away.</li>
+          <li>Close the water tap. The manual asks for it every time. Open it fully before the next wash.</li>
+          <li>Leave the door ajar and the drawer slightly open so the inside dries and doesn’t go mouldy.</li>
+          <li>Wipe water out of the fold at the bottom of the door seal.</li></ul></div>
+        <div class="card"><span class="when">Monthly</span><ul class="pts">
+          <li><b>Maintenance wash.</b> Empty drum, Bavlna at 90 °C, a small dose of universal powder. Persil works too, but powder’s bleach does more against smells. The Hygiene-Spüler doesn’t replace it.</li>
+          <li><b>Detergent drawer.</b> Pull it out, scrub it in warm water with an old toothbrush, and wipe the opening it slides into. Mould likes the roof of that opening.</li>
+          <li><b>Door seal.</b> Check the fold for coins, hair clips and stray socks.</li></ul></div>
+        <div class="card"><span class="when">Every 2–3 months</span><ul class="pts">
+          <li><b>Drain pump filter</b>, behind the small flap at the bottom of the front. Only when the water inside is cold. Lay down a towel and a shallow tray, unscrew the filter slowly, clear out fluff and coins, and screw it back in tightly.</li></ul></div>
+        <div class="card"><span class="when">Twice a year</span><ul class="pts">
+          <li><b>Inlet filter.</b> Turn off the tap, unscrew the hose at the back and rinse the small mesh filter. Do it sooner if the machine fills slowly.</li>
+          <li><b>Descale</b> with a washing-machine descaler if your water is medium or hard, and look for limescale specks in the drum.</li></ul></div>
+      </div>
+      <p class="fine">The manual says “regularly” for these jobs. The intervals are a sensible routine, so stretch them if everything stays clean.</p>
+    </section>
+    <section class="blk">
+      <h2>When laundry comes out wrong</h2>
+      <dl class="box rows">
+        <div class="fx"><dt>Musty smell</dt><dd>Run the 90 °C maintenance wash, clean the drawer and seal, and keep the door ajar between washes.</dd></div>
+        <div class="fx"><dt>Grey whites</dt><dd>Wash them at 60 °C with 45 ml of Persil plus 100 ml of Vanish, or a full dose of universal powder with a scoop of white Oxi.</dd></div>
+        <div class="fx"><dt>Dull blacks</dt><dd>Switch to a colour gel, wash inside out at 30 °C and dry out of the sun.</dd></div>
+        <div class="fx"><dt>White marks on darks</dt><dd>Too much powder. Use a liquid for darks and lower the dose.</dd></div>
+        <div class="fx"><dt>Stiff towels</dt><dd>Too much detergent or hard water. Use less, add Extra máchání, and shake the towels out before drying.</dd></div>
+      </dl>
+      <p class="fine">Error codes, a locked door or buttons that don’t react are on the <a href="#running">Running</a> tab.</p>
+    </section>
+  </div>
+</section>
+</main>
+
+<footer class="wrap foot">
+  <p>Program limits, energy figures and care steps come from the <a href="https://doc.moyo.ua/484871_1581947262.pdf">Electrolux EWS1266CI manual</a> (Russian and Kazakh) and the <a href="https://dwn.alza.cz/manual/34153">English manual of the EWS1276CIU</a>, which has the same panel. Doses come from the product labels, and gym-kit advice from Gymshark’s care guide. Checked on 27 December 2026.</p>
+  <p>Product names are examples from Czech, German and Austrian shops. When a garment’s care label disagrees with this guide, follow the label.</p>
+</footer>
+</body>
+</html>

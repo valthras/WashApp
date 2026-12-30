@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <title>WashApp</title>
+  <defs>
+    <linearGradient id="blue" x2=".28" y2="1">
+      <stop stop-color="#486cff"/>
+      <stop offset="1" stop-color="#1536ba"/>
+    </linearGradient>
+    <linearGradient id="glass" x2="0" y2="1">
+      <stop stop-color="#0e2269"/>
+      <stop offset="1" stop-color="#295af2"/>
+    </linearGradient>
+    <clipPath id="window"><circle cx="256" cy="295" r="95"/></clipPath>
+  </defs>
+  <path fill="url(#blue)" d="M0 0h512v512H0z"/>
+  <rect x="114" y="98" width="284" height="336" rx="40" fill="#122d9b"/>
+  <rect x="114" y="88" width="284" height="336" rx="40" fill="#f8fbff"/>
+  <rect x="152" y="120" width="90" height="18" rx="9" fill="#2443c9"/>
+  <circle cx="312" cy="129" r="13" fill="#2443c9"/>
+  <circle cx="354" cy="129" r="13" fill="#ffae1a"/>
+  <circle cx="256" cy="295" r="112" fill="#d5e4ff"/>
+  <circle cx="256" cy="295" r="95" fill="url(#glass)"/>
+  <g clip-path="url(#window)">
+    <path d="M146 293 Q193 249 252 288 T368 279 V405H146Z" fill="#729aff"/>
+    <path d="M146 306 Q213 343 268 300 T370 301 V405H146Z" fill="#54ddef"/>
+    <path d="M146 331 Q201 292 258 334 T370 313 V405H146Z" fill="#3263fc"/>
+  </g>
+  <path d="M192 264q12-25 41-35" stroke="#f8fbff" stroke-width="15" stroke-linecap="round" fill="none"/>
+</svg>

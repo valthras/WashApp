@@ -1,0 +1,22 @@
+{
+  "name": "Electrolux Laundry System",
+  "short_name": "WashApp",
+  "description": "A pocket guide to the Electrolux EWS1266CI with Czech dial labels, laundry settings, care tips and a finish-time calculator.",
+  "lang": "en",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#f1f3f7",
+  "background_color": "#f1f3f7",
+  "icons": [
+    { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "./icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Check finish time", "url": "./#running" },
+    { "name": "Identify care symbols", "url": "./#sort" },
+    { "name": "Treat stains", "url": "./#stains" }
+  ]
+}
