@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { LOADS, PROGS, STAINS } from '../library.js';
+import { LOADS, PROGS, STAINS, DIAL } from '../library.js';
 import {
   search,
   load,
@@ -25,7 +25,7 @@ import { names } from '../common.js';
 import { washCs, stainsCs } from '../cs.js';
 
 test('All wash profiles have Czech text and fit the program limits', () => {
-  assert.equal(LOADS.length, 17);
+  assert.equal(LOADS.length, 19);
   assert.equal(PROGS.length, 14);
   for (const L of LOADS) {
     assert.ok(names[L.id] && washCs[L.id]);
@@ -77,6 +77,61 @@ test('Builder splits incompatible loads without duplicating compatible items', (
   ]);
   assert.equal(build(['white', 'tee', 'jeans']).length, 3);
   assert.deepEqual(build([]), []);
+});
+test('Four cotton tee choices make two washes, using Pima settings for each colour', () => {
+  const all = ['whiteTee', 'tee', 'pima', 'blackPima'];
+  const groups = build(all);
+  assert.deepEqual(groups, [
+    { id: 'mixdark', parts: ['tee', 'blackPima'] },
+    { id: 'pima', parts: ['whiteTee', 'pima'] },
+  ]);
+  assert.deepEqual(build([...all].reverse()), groups);
+  for (const [parts, dial, temp, spin] of [
+    [['tee'], 'Jeans', 30, 1000],
+    [['blackPima'], 'Jeans', 30, 800],
+    [['blackPima', 'tee'], 'Jeans', 30, 800],
+    [['whiteTee'], 'Bavlna', 40, 1000],
+    [['pima'], 'Bavlna', 30, 800],
+    [['pima', 'whiteTee'], 'Bavlna', 30, 800],
+  ]) {
+    const washes = build(parts);
+    assert.equal(washes.length, 1);
+    const L = load(washes[0].id);
+    assert.deepEqual([DIAL[L.p], L.t, L.spin], [dial, temp, spin]);
+  }
+  assert.equal(build([...all, 'jeans', 'towel']).length, 4);
+  assert.equal(build(['tee', 'pima']).length, 2);
+  assert.equal(build(['whiteTee', 'blackPima']).length, 2);
+});
+test('Pima settings and colour-specific products survive preset export and restore', () => {
+  const state = defaults();
+  state.shelf.colour.name = 'Colour gel';
+  state.presets = build(['tee', 'blackPima', 'whiteTee', 'pima']).map((group) => ({
+    ...group,
+    name: group.id,
+    kg: 3,
+    dirty: false,
+  }));
+  const saved = validate(JSON.parse(JSON.stringify(state)));
+  assert.deepEqual(saved.presets, state.presets);
+  for (const { id } of saved.presets) assert.equal(load(id).spin, 800);
+  for (const id of ['blackTee', 'mixdark']) assert.equal(productFor(id, saved), 'colour');
+  for (const id of ['whiteTee', 'pima']) assert.equal(productFor(id, saved), 'regular');
+  assert.deepEqual(usageFor(load('pima'), saved), { power: null, water: null });
+  assert.deepEqual(usageFor(load('whiteTee'), saved), { power: 0.96, water: 69 });
+  const old = { id: 'mixdark', name: 'Black tees', parts: ['tee'], kg: 2, dirty: true };
+  assert.deepEqual(validate({ ...state, presets: [old] }).presets, [{ ...old, id: 'blackTee' }]);
+});
+test('Search distinguishes regular and Pima tees in either language', () => {
+  for (const [q, id] of [
+    ['white cotton t-shirts', 'whiteTee'],
+    ['černá bavlněná trička', 'blackTee'],
+    ['black Pima cotton tee', 'mixdark'],
+    ['bílá trička Pima', 'pima'],
+  ])
+    assert.deepEqual(search(q).ids, [id]);
+  assert.deepEqual(search('coffee on a white Pima t-shirt'), { ids: ['pima'], stains: ['wine'], help: [] });
+  assert.deepEqual(search('pima').ids, ['mixdark', 'pima']);
 });
 test('Bottle doses apply only to supported weights and conditions', () => {
   const state = defaults(),

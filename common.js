@@ -7,7 +7,9 @@ export const t = (en, cs) => (state.lang === 'cs' ? cs : en);
 export const esc = (s) => String(s ?? '').replace(/[<>"'&]/g, (c) => '&#' + c.charCodeAt(0) + ';');
 export const names = {
   mixdark: 'Tmavá směs',
-  pima: 'Bílá trička a ponožky',
+  pima: 'Bílá trička s Pimou',
+  blackTee: 'Černá bavlněná trička',
+  whiteTee: 'Bílá bavlněná trička',
   colours: 'Barevné prádlo',
   darks: 'Džíny a tmavé mikiny',
   whites: 'Bílé a světlé prádlo',

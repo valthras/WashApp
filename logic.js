@@ -28,7 +28,9 @@ const tokens = (s) =>
     .replace(/\be\s+(\d\d)/g, 'e$1')
     .match(/[a-z0-9]+/g) || [];
 const words = LOADS.map((L) =>
-  tokens([L.kw, L.name, L.eg, ...(L.id === 'mixdark' ? [] : [DIAL[L.p], EN[L.p]])].join(' ')),
+  tokens(
+    [L.kw, L.name, L.eg, ...(['mixdark', 'blackTee'].includes(L.id) ? [] : [DIAL[L.p], EN[L.p]])].join(' '),
+  ),
 );
 const stop = new Set(
   tokens('a an the with my for on from in of some and na s se z ze od u v ve do stains stain skvrna skvrny'),
@@ -59,19 +61,27 @@ export function search(query) {
     help.push({ page: 'programs', spot: '' });
   const protectedIds = delicate.filter(([, regex]) => remaining.some((w) => regex.test(w))).map(([id]) => id);
   if (protectedIds.length) return { ids: protectedIds, stains, help };
+  const dark = remaining.some((w) => /^(dark|black|navy|cern|tmav)/.test(w));
+  const white = remaining.some((w) => /^(white|bil[aeiy])/.test(w));
+  if (remaining.some((w) => /^(su)?pima$/.test(w))) {
+    const ids = dark && !white ? ['mixdark'] : white && !dark ? ['pima'] : ['mixdark', 'pima'];
+    return { ids, stains, help };
+  }
   if (remaining.some((w) => /^(gym|sport|workout|trening|fitness)/.test(w))) {
     return {
-      ids: remaining.some((w) => /^(dark|black|cern|tmav)/.test(w)) ? ['mixdark', 'sport'] : ['sport'],
+      ids: dark ? ['mixdark', 'sport'] : ['sport'],
       stains,
       help,
     };
   }
-  const dark = remaining.some((w) => /^(dark|black|navy|cern|tmav)/.test(w));
+  if (remaining.some((w) => /^(tshirts?|tees?|trick[ao])$/.test(w)) && (white || dark)) {
+    return { ids: [...(dark ? ['blackTee'] : []), ...(white ? ['whiteTee'] : [])], stains, help };
+  }
   const bright = remaining.some((w) =>
     /^(red|blue|green|yellow|orange|bright|barevn|cerven|modr|zelen)/.test(w),
   );
   const scores = words.map((vocab, i) => {
-    if ((dark || bright) && ['whites', 'pima'].includes(LOADS[i].id)) return 0;
+    if ((dark || bright) && ['whites', 'pima', 'whiteTee'].includes(LOADS[i].id)) return 0;
     return remaining.reduce((n, w) => {
       if (vocab.includes(w)) return n + 5;
       if (vocab.some((x) => x.startsWith(w))) return n + 3;
@@ -84,14 +94,18 @@ export function search(query) {
   return { ids, stains, help };
 }
 
-// Only combine items with compatible fabrics, colour and program limits.
-export const items = [
-  ['tee', 'mixdark', 'Black T-shirts', 'Černá trička'],
+// The second field is the compatible group. Regular tees can use a faster spin on their own.
+export const cottonTees = [
+  ['tee', 'mixdark', 'Black cotton T-shirts', 'Černá bavlněná trička'],
+  ['blackPima', 'mixdark', 'Black Pima T-shirts', 'Černá trička Pima'],
+  ['whiteTee', 'pima', 'White cotton T-shirts', 'Bílá bavlněná trička'],
+  ['pima', 'pima', 'White Pima T-shirts', 'Bílá trička Pima'],
+];
+export const otherItems = [
   ['gym', 'mixdark', 'Dark gym shorts', 'Tmavé sportovní šortky'],
   ['socks', 'mixdark', 'Dark socks', 'Tmavé ponožky'],
   ['underwear', 'mixdark', 'Dark underwear', 'Tmavé spodní prádlo'],
-  ['pima', 'pima', 'White T-shirts', 'Bílá trička'],
-  ['white', 'whites', 'White cotton', 'Bílá bavlna'],
+  ['white', 'whites', 'Sturdy white cotton', 'Pevná bílá bavlna'],
   ['lights', 'whites', 'Light socks', 'Světlé ponožky'],
   ['jeans', 'darks', 'Dark jeans', 'Tmavé džíny'],
   ['hoodie', 'darks', 'Dark hoodies', 'Tmavé mikiny'],
@@ -112,6 +126,7 @@ export const items = [
   ['duvet', 'duvet', 'Synthetic duvet', 'Syntetická přikrývka'],
   ['curtains', 'curtains', 'Net curtains', 'Záclony'],
 ];
+export const items = [...cottonTees, ...otherItems];
 export function build(ids) {
   const groups = new Map();
   for (const [item, id] of items) {
@@ -119,7 +134,11 @@ export function build(ids) {
     if (!groups.has(id)) groups.set(id, []);
     groups.get(id).push(item);
   }
-  return [...groups].map(([id, parts]) => ({ id, parts }));
+  return [...groups].map(([id, parts]) => {
+    if (parts.length === 1 && parts[0] === 'tee') id = 'blackTee';
+    if (parts.length === 1 && parts[0] === 'whiteTee') id = 'whiteTee';
+    return { id, parts };
+  });
 }
 
 export const products = ['regular', 'colour', 'wool', 'silk'];
@@ -153,7 +172,7 @@ export function defaults() {
 }
 export function productFor(id, state) {
   if (id === 'silk' || id === 'wool') return id;
-  return state.shelf.colour.name && ['mixdark', 'colours', 'darks', 'sport'].includes(id)
+  return state.shelf.colour.name && ['mixdark', 'blackTee', 'colours', 'darks', 'sport'].includes(id)
     ? 'colour'
     : 'regular';
 }

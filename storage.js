@@ -65,6 +65,8 @@ export function validate(data) {
   }
   check(data.presets.length <= 100);
   out.presets = data.presets.map(({ name, id, kg, dirty, parts }) => {
+    // Older backups filed a solo black T-shirt under Mixed darks.
+    if (id === 'mixdark' && parts.length === 1 && parts[0] === 'tee') id = 'blackTee';
     check(present(name) && load(id) && sizes(load(id)).includes(kg) && typeof dirty === 'boolean');
     check(
       parts.every((p) => items.some((i) => i[0] === p)) &&

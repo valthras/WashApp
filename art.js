@@ -34,6 +34,8 @@ export const icon = (key) =>
 const palettes = {
   mixdark: ['e2ebff', '233562', '405b9d'],
   pima: ['d9f1fb', 'f8fcff', '9bc4de'],
+  blackTee: ['e7ebf3', '202639', '525f7c'],
+  whiteTee: ['e1edff', 'fff', 'abc5e8'],
   colours: ['ffeadb', 'ff805b', 'ffb36b'],
   darks: ['dcecff', '3562b2', '5886dc'],
   whites: ['dcf2ef', 'fff', '83cccc'],

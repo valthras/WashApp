@@ -2,16 +2,28 @@ import { DIAL, PROGS, ENERGY } from './library.js';
 import { displayGuide, sym } from './machine.js';
 export const washCs = {
   mixdark: [
-    'Tmavá trička, sportovní prádlo, ponožky',
+    'Černá trička z běžné bavlny a bavlny Pima můžete prát společně. Podle štítku lze přidat i tmavé sportovní prádlo a ponožky.',
     'Obraťte naruby, zapněte zipy a zavažte šňůrky. Džíny a ručníky perte zvlášť.',
-    'Sušte na vzduchu.',
+    'Sušte naruby ve stínu.',
     'Bez aviváže. Pro stálost barev volte gel na tmavé prádlo.',
   ],
   pima: [
-    'Jemná bavlna včetně pimy',
-    'Trička obraťte naruby, ponožky dejte do síťky. Přeškrtnutý trojúhelník zakazuje bělení.',
+    'Bílá trička z bavlny Pima perte samostatně nebo společně s bílými tričky z běžné bavlny.',
+    'Trička obraťte naruby. Tmavé prádlo, džíny a ručníky perte zvlášť.',
     'Sušte volně ve stínu.',
     'Bez aviváže.',
+  ],
+  blackTee: [
+    'Černá trička z běžné bavlny. Pokud přidáte bavlnu Pima, zvolte 800 ot/min.',
+    'Obraťte naruby, nové kousky perte samostatně. Na tmavé prádlo volte gel na barvy.',
+    'Sušte naruby ve stínu.',
+    'Aviváž podle štítku.',
+  ],
+  whiteTee: [
+    'Bílá trička z běžné bavlny. S bavlnou Pima volte 30 °C a 800 ot/min.',
+    'Trička obraťte naruby. Přeškrtnutý trojúhelník zakazuje bělení.',
+    'Upravte tvar a pověste.',
+    'Aviváž podle štítku.',
   ],
   colours: [
     'Trička, pyžama, dětské oblečení',

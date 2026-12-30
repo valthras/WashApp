@@ -1,7 +1,19 @@
 import { $, state, t, title, esc, link, btn, header, duration, save } from './common.js';
 import { icon, garment } from './art.js';
 import { LOADS, DIAL, STAINS } from './library.js';
-import { search, load, items, build, capacity, sizes, dose, productFor, unique } from './logic.js';
+import {
+  search,
+  load,
+  items,
+  cottonTees,
+  otherItems,
+  build,
+  capacity,
+  sizes,
+  dose,
+  productFor,
+  unique,
+} from './logic.js';
 import { stainsCs } from './cs.js';
 
 const filters = () => ({
@@ -13,6 +25,8 @@ const filters = () => ({
 const itemName = (i) => t(i[2], i[3]);
 const selection = new Set();
 const options = new Map();
+// Keep weight and soil choices when a different tee changes the program settings.
+const basketKey = (id) => ({ blackTee: 'mixdark', whiteTee: 'pima' })[id] || id;
 let query = '',
   filter = 'all';
 export function favorite(id) {
@@ -118,6 +132,16 @@ export const weightSelect = (L, kg) =>
   sizes(L)
     .map((v) => `<option value="${v}" ${v === kg ? 'selected' : ''}>${v} kg</option>`)
     .join('');
+function teeButton(item) {
+  const [key, group] = item;
+  const selected = selection.has(key);
+  const colour = group === 'mixdark' ? t('Black', 'Černá') : t('White', 'Bílá');
+  const fabric = key === 'pima' || key === 'blackPima' ? 'Pima' : t('Regular', 'Běžná');
+  return `<button data-item="${key}" aria-label="${itemName(item)}" aria-pressed="${selected}">
+    ${garment(group === 'mixdark' ? 'blackTee' : 'whiteTee')}
+    <span>${colour}<small>${fabric}</small></span>${icon(selected ? 'check' : 'plus')}
+  </button>`;
+}
 export function builder() {
   const groups = build([...selection]);
   const jump =
@@ -126,18 +150,26 @@ export function builder() {
       : t('View wash', 'Zobrazit praní');
   return `${header(t('Build a wash', 'Návrh praní'), t('Pick what’s going in. Check colours and care labels before combining items.', 'Vyberte prádlo. Před praním zkontrolujte barvy a symboly na štítcích.'))}
   <section class="tile"><div class="spread basket-head" aria-live="polite">${groups.length ? btn('suggestions', jump, groups.length > 1 ? 'alert' : 'arrow', 'primary') : `<h2>${t('In your basket', 'V koši')}</h2>`}${btn('clear', t('Clear', 'Vymazat'), '', 'text')}</div>
-    <div class="choices">${items.map((i) => `<button data-item="${i[0]}" aria-pressed="${selection.has(i[0])}">${icon(selection.has(i[0]) ? 'check' : 'plus')}${itemName(i)}</button>`).join('')}</div>
+    <h3 id="tee-heading">${t('Cotton T-shirts', 'Bavlněná trička')}</h3>
+    <div class="choices tee-choices" role="group" aria-labelledby="tee-heading">${cottonTees.map(teeButton).join('')}</div>
+    <p>${t('Same colour? Wash them together. Adding Pima sets the whole load to 30°C and 800 rpm.', 'Stejnou barvu perte společně. S bavlnou Pima se pro celou náplň nastaví 30 °C a 800 ot/min.')}</p>
+    <h3 class="other-items">${t('Other items', 'Další prádlo')}</h3>
+    <div class="choices">${otherItems.map((i) => `<button data-item="${i[0]}" aria-pressed="${selection.has(i[0])}">${icon(selection.has(i[0]) ? 'check' : 'plus')}${itemName(i)}</button>`).join('')}</div>
   </section>
   <div id="suggestions" class="stack" aria-live="polite">${suggestions(groups)}</div>`;
 }
 function suggestions(list) {
   if (!list.length)
     return `<p class="empty">${t('Select an item for a suggested program.', 'Vyberte položku pro návrh programu.')}</p>`;
-  return `${list.length > 1 ? `<div class="watch"><b>${t('Split into separate loads', 'Rozdělte prádlo')}</b>${t('Different fabrics, colours or wash settings. Wash these groups separately.', 'Různé materiály, barvy nebo nastavení. Tyto skupiny perte odděleně.')}</div>` : ''}
+  const teesOnly = !otherItems.some(([key]) => selection.has(key));
+  const split = teesOnly
+    ? `<div class="callout"><b>${t('Two washes by colour', 'Dvě praní podle barvy')}</b><p>${t('Wash all black tees together and all white tees together.', 'Černá trička perte společně v jedné náplni, bílá ve druhé.')}</p></div>`
+    : `<div class="watch"><b>${t('Split into separate loads', 'Rozdělte prádlo')}</b>${t('Different fabrics, colours or wash settings. Wash these groups separately.', 'Různé materiály, barvy nebo nastavení. Tyto skupiny perte odděleně.')}</div>`;
+  return `${list.length > 1 ? split : ''}
    ${list
      .map(({ id, parts }) => {
        const L = load(id),
-         choice = options.get(id);
+         choice = options.get(basketKey(id));
        return `<form class="tile stack suggestion" data-id="${id}">
      <div class="row">${garment(id)}<div><h2>${title(L)}</h2><p>${parts.map((k) => itemName(items.find((i) => i[0] === k))).join(' · ')}</p></div></div>
      <b>${DIAL[L.p]} · ${t('Up to', 'Max.')} ${capacity(L)} kg</b>${summary(L)}
@@ -154,7 +186,7 @@ export function refreshSuggestions() {
       kind = productFor(L.id, state);
     const kg = +f.kg.value,
       dirty = f.dirt.value === '1';
-    options.set(L.id, { kg, dirty });
+    options.set(basketKey(L.id), { kg, dirty });
     const ml = dose(L, kg, dirty, state);
     f.querySelector('.dose-text').textContent =
       (state.shelf[kind].name || title(L) + ' · ' + t('specialist liquid', 'speciální gel')) +
