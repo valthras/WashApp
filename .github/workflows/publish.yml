@@ -44,5 +44,13 @@ jobs:
             exit 0
           fi
           git push origin HEAD:refs/heads/gh-pages
-          # Pushes by GITHUB_TOKEN do not trigger automatic branch builds.
-          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
+          # Some repositories queue the Pages build on push, others need an explicit request.
+          endpoint="repos/$GITHUB_REPOSITORY/pages/builds"
+          for attempt in 1 2 3; do
+            sleep 4
+            if [ "$(gh api "$endpoint/latest" --jq .commit)" = "$GITHUB_SHA" ]; then
+              echo "Pages already has this commit."
+              exit 0
+            fi
+          done
+          gh api --method POST "$endpoint"

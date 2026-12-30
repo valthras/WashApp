@@ -29,7 +29,9 @@ Use Node.js 22 or later for the checks, and Python 3 for the local server. No de
 1. Run `npm start` and open `http://127.0.0.1:4174/`. Use localhost or HTTPS for the service worker.
 2. After editing runtime files, run `npm run cache` to regenerate the list of offline assets and their revision in `sw.js`. Keep references relative so they work under `/WashApp/`.
 3. Run `npm test`. It checks search, compatibility, program limits, dosing, cost estimates, timing, calendar events, maintenance dates, backup validation, migration and the offline asset list.
-4. Commit the changes including `sw.js`. GitHub Pages serves the root of `gh-pages`. From a clean checkout of the intended release commit, `npm run publish:pages` checks the release and pushes it atomically to `main` and `gh-pages`. Verify **Actions → pages build and deployment** on GitHub.
+4. Commit the changes including `sw.js` and push to `main`. [Test and publish WashApp](.github/workflows/publish.yml) runs the tests and updates `gh-pages` only if they pass. GitHub Pages serves the root of that branch. Check **Actions → pages build and deployment** on GitHub for the final deployment.
+
+If Actions is unavailable, `npm run publish:pages` from a clean checkout runs the checks and pushes the intended release commit atomically to both branches.
 
 For a manual offline check, start a timer, wait for the offline indicator, disable the network and reload. Confirm the same finish time appears. Open a saved wash, check the dial and switch languages.
 
