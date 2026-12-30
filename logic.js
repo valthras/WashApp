@@ -94,7 +94,7 @@ export function search(query) {
   return { ids, stains, help };
 }
 
-// The second field is the compatible group. Regular tees can use a faster spin on their own.
+// The second field is the default wash group. White tees share the gentler group when Pima is present.
 export const cottonTees = [
   ['tee', 'mixdark', 'Black cotton T-shirts', 'Černá bavlněná trička'],
   ['blackPima', 'mixdark', 'Black Pima T-shirts', 'Černá trička Pima'],
@@ -129,14 +129,16 @@ export const otherItems = [
 export const items = [...cottonTees, ...otherItems];
 export function build(ids) {
   const groups = new Map();
-  for (const [item, id] of items) {
+  const hasWhiteTees = ids.includes('pima') || ids.includes('whiteTee');
+  for (const [item, defaultGroup] of items) {
     if (!ids.includes(item)) continue;
+    const id = item === 'lights' && hasWhiteTees ? 'pima' : defaultGroup;
     if (!groups.has(id)) groups.set(id, []);
     groups.get(id).push(item);
   }
   return [...groups].map(([id, parts]) => {
     if (parts.length === 1 && parts[0] === 'tee') id = 'blackTee';
-    if (parts.length === 1 && parts[0] === 'whiteTee') id = 'whiteTee';
+    if (id === 'pima' && !parts.includes('pima')) id = 'whiteTee';
     return { id, parts };
   });
 }

@@ -19,13 +19,13 @@ import {
 import { DIAL } from './library.js';
 import { load, capacity, productFor, usageFor, programKey, estimate, dose } from './logic.js';
 import { garment } from './art.js';
-import { favorite, summary, weightSelect } from './home.js';
+import { favorite, summary, weightSelect, lightSockTip } from './home.js';
 import { machine } from './machine.js';
 import { washCs, warningsCs, optionalCs } from './cs.js';
 
 const choices = new Map();
-export function setPlan({ id, kg, dirty }) {
-  choices.set(id, { kg, dirty, kind: productFor(id, state) });
+export function setPlan({ id, kg, dirty, parts }) {
+  choices.set(id, { kg, dirty, parts, kind: productFor(id, state) });
 }
 export function clearPlans() {
   choices.clear();
@@ -95,6 +95,8 @@ export function wash(id) {
       ? ['Leave the prewash compartment empty for the automatic water-only prewash.']
       : []),
   ];
+  const sockTip = lightSockTip(id, choice.parts);
+  if (sockTip) steps.push(sockTip);
   const alt =
     L.alt != null
       ? `<p>${t('Alternative', 'Alternativa')} · ${DIAL[L.alt]} ${t(L.altNote, `(${capacity({ ...L, p: L.alt })} kg)`)}</p>`
@@ -152,7 +154,7 @@ export function previewDose(id) {
   const kg = +f.kg.value,
     dirty = f.dirt.value === '1',
     kind = f.kind.value;
-  choices.set(id, { kg, dirty, kind });
+  choices.set(id, { ...choices.get(id), kg, dirty, kind });
   if (state.water !== f.water.value) {
     state.water = f.water.value;
     save();

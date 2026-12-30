@@ -158,6 +158,13 @@ export function builder() {
   </section>
   <div id="suggestions" class="stack" aria-live="polite">${suggestions(groups)}</div>`;
 }
+export function lightSockTip(id, parts = []) {
+  if (!['pima', 'whiteTee'].includes(id) || !parts.includes('lights')) return '';
+  return t(
+    'Put lightly worn, colourfast socks in a mesh bag. Wash heavily soiled socks or socks that bleed dye separately.',
+    'Lehce nošené stálobarevné ponožky dejte do síťky. Silně znečištěné ponožky nebo ty, které pouštějí barvu, perte zvlášť.',
+  );
+}
 function suggestions(list) {
   if (!list.length)
     return `<p class="empty">${t('Select an item for a suggested program.', 'Vyberte položku pro návrh programu.')}</p>`;
@@ -169,10 +176,12 @@ function suggestions(list) {
    ${list
      .map(({ id, parts }) => {
        const L = load(id),
-         choice = options.get(basketKey(id));
+         choice = options.get(basketKey(id)),
+         tip = lightSockTip(id, parts);
        return `<form class="tile stack suggestion" data-id="${id}">
      <div class="row">${garment(id)}<div><h2>${title(L)}</h2><p>${parts.map((k) => itemName(items.find((i) => i[0] === k))).join(' · ')}</p></div></div>
      <b>${DIAL[L.p]} · ${t('Up to', 'Max.')} ${capacity(L)} kg</b>${summary(L)}
+     ${tip ? `<p>${tip}</p>` : ''}
      <div class="pair"><label>${t('Dry weight', 'Hmotnost')}<select name="kg">${weightSelect(L, choice?.kg || capacity(L))}</select></label>
      <label>${t('Soiling', 'Znečištění')}<select name="dirt"><option value="0">${t('Normal', 'Běžné')}</option><option value="1" ${choice?.dirty ? 'selected' : ''}>${t('Heavy', 'Silné')}</option></select></label></div>
      <p class="callout dose-text"></p>

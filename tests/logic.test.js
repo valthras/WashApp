@@ -103,6 +103,32 @@ test('Four cotton tee choices make two washes, using Pima settings for each colo
   assert.equal(build(['tee', 'pima']).length, 2);
   assert.equal(build(['whiteTee', 'blackPima']).length, 2);
 });
+test('Light socks join white tees in either selection order and follow the gentlest tee settings', () => {
+  for (const [parts, id, temperature, spin] of [
+    [['pima', 'lights'], 'pima', 30, 800],
+    [['whiteTee', 'pima', 'lights'], 'pima', 30, 800],
+    [['whiteTee', 'lights'], 'whiteTee', 40, 1000],
+  ]) {
+    const groups = build(parts);
+    assert.deepEqual(groups, [{ id, parts }]);
+    assert.deepEqual(build([...parts].reverse()), groups);
+    const L = load(id);
+    assert.deepEqual([DIAL[L.p], L.t, L.spin], ['Bavlna', temperature, spin]);
+    const preset = { name: 'Light load', id, parts, kg: 2, dirty: false };
+    assert.deepEqual(validate({ ...defaults(), presets: [preset] }).presets, [preset]);
+  }
+});
+test('Only light socks move into the white tee load, without merging darks or sturdy cotton', () => {
+  assert.deepEqual(build(['lights']), [{ id: 'whites', parts: ['lights'] }]);
+  assert.deepEqual(build(['lights', 'white']), [{ id: 'whites', parts: ['white', 'lights'] }]);
+  assert.deepEqual(build(['blackPima', 'lights', 'pima', 'socks', 'white']), [
+    { id: 'mixdark', parts: ['blackPima', 'socks'] },
+    { id: 'pima', parts: ['pima', 'lights'] },
+    { id: 'whites', parts: ['white'] },
+  ]);
+  assert.equal(build(['blackPima', 'lights']).length, 2);
+  assert.equal(build(['pima', 'merino']).length, 2);
+});
 test('Pima settings and colour-specific products survive preset export and restore', () => {
   const state = defaults();
   state.shelf.colour.name = 'Colour gel';
