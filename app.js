@@ -3,6 +3,8 @@ import { icon } from './art.js';
 import { load, unique } from './logic.js';
 import { machine } from './machine.js';
 import { fillGuide } from './guide.js';
+import { learnCard, learning, learnTitle, simulatorTitle } from './learning.js';
+import { simulator, updateSimulator } from './simulator.js';
 import { csGuide } from './cs.js';
 import {
   home,
@@ -40,6 +42,8 @@ const nav = () => ({
   care: t('Care', 'Péče'),
 });
 const sections = () => ({
+  learn: ['guide', learnTitle()],
+  simulator: ['sliders', simulatorTitle()],
   sort: ['clothes', t('Sorting & care symbols', 'Třídění a symboly')],
   products: ['drop', t('Products & drawer', 'Prostředky a dávkovač')],
   stains: ['care', t('Stain removal', 'Skvrny')],
@@ -49,7 +53,9 @@ const sections = () => ({
 });
 function guide() {
   return `${header(t('Laundry guide', 'Rádce praním'), 'Electrolux EWS1266CI')}
+    ${learnCard()}
     <div class="grid2">${Object.entries(sections())
+      .filter(([key]) => !['learn', 'simulator'].includes(key))
       .map(
         ([key, [symbol, label]]) =>
           `<a href="#${key}" class="tile row guide-link">${icon(symbol)}${label}${icon('right')}</a>`,
@@ -91,7 +97,9 @@ function shell() {
   html.lang = state.lang;
   html.dataset.theme = state.theme;
   document.title =
-    (page === 'load' ? title(load(id)) : nav()[section] || t('Settings', 'Nastavení')) + ' · WashApp';
+    (page === 'load'
+      ? title(load(id))
+      : sections()[page]?.[1] || nav()[section] || t('Settings', 'Nastavení')) + ' · WashApp';
   $('top').innerHTML = `<div class="navbar">
     <a class="brand" href="#wash"><img src="./icons/washer.svg" alt="" width="34" height="34">WashApp</a>
     <nav>${Object.entries(nav())
@@ -113,6 +121,8 @@ function render(y = 0) {
   const pages = { wash: home, build: builder, running: timer, guide, care, settings };
   v.className = page === 'wash' ? 'home' : 'stack narrow';
   if (page === 'load') v.innerHTML = wash(id);
+  else if (page === 'learn') v.innerHTML = learning();
+  else if (page === 'simulator') v.innerHTML = simulator(spot, path[2] === 'build', history.state?.trial);
   else if (Object.hasOwn(sections(), page)) v.innerHTML = reference(page);
   else v.innerHTML = pages[page]();
   if (page === 'build') refreshSuggestions();
@@ -123,8 +133,9 @@ function render(y = 0) {
   $('activity').replaceChildren();
   refreshTimer();
   scrollTo(0, y);
-  const el = spot && page !== 'load' && ($('cs-' + spot) || $(spot));
+  const el = spot && !['load', 'simulator'].includes(page) && ($('cs-' + spot) || $(spot));
   if (el instanceof HTMLElement && el.getClientRects().length) {
+    if (el.matches('.lesson')) el.open = true;
     el.scrollIntoView({ block: 'start' });
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
       el.animate([{ outline: '2px solid var(--blue)' }, { outline: '2px solid transparent' }], {
@@ -181,6 +192,7 @@ function prepareSoak(plan) {
   dialog(soakDirections(plan));
 }
 const actions = {
+  useExample: () => updateSimulator(true),
   close: () => $('modal').close(),
   zoom: () => {
     const L = load(id);
@@ -279,6 +291,7 @@ document.addEventListener('keydown', (e) => {
 document.addEventListener('change', (e) => {
   const el = e.target;
   if (el.name === 'sockCondition') changeSockCondition(el.value);
+  if (el.form?.id === 'sim') updateSimulator();
   if (el.classList.contains('task')) tick(el);
   if (el.id === 'restore') {
     restore(el.files[0]);

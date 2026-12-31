@@ -1,0 +1,368 @@
+/* Illustrated guide */
+.learn-link,
+.cycle-intro {
+  background: linear-gradient(115deg, var(--hero), var(--hero-end));
+  border-radius: 20px;
+}
+.learn-link {
+  gap: 16px;
+  padding: 16px 22px;
+}
+.learn-link .cycle-drum {
+  width: clamp(64px, 18vw, 94px);
+  flex: none;
+}
+.learn-link .icon {
+  color: var(--blue-ink);
+}
+#view .learn-link p {
+  font-weight: 500;
+  line-height: 1.35;
+}
+.cycle-intro {
+  display: grid;
+  gap: 15px;
+  padding: 18px 22px 22px;
+}
+.cycle-steps {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr auto 1fr;
+  align-items: center;
+  text-align: center;
+  color: var(--ink);
+  gap: 6px;
+  font-size: clamp(13px, 3.8vw, 16px);
+}
+.cycle-steps .icon {
+  color: var(--blue-ink);
+  margin-bottom: 22px;
+}
+.cycle-steps > div {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.cycle-drum {
+  width: min(100%, 104px);
+  display: block;
+}
+.cycle-intro .btn {
+  justify-self: start;
+}
+.chapters,
+.lesson-copy {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.lesson.tile {
+  padding: 0;
+}
+.lesson > summary,
+.reason > summary {
+  display: flex;
+  align-items: center;
+  list-style: none;
+  gap: 14px;
+  line-height: 1.25;
+  border-radius: 16px;
+}
+.lesson > summary::-webkit-details-marker,
+.reason > summary::-webkit-details-marker {
+  display: none;
+}
+details.lesson.tile > summary {
+  padding: 16px 18px;
+  color: var(--ink);
+  font-size: 17px;
+  margin: 0;
+}
+.lesson-icon {
+  flex: none;
+  width: 44px;
+}
+.lesson small {
+  display: block;
+  font-size: 14px;
+  font-weight: 450;
+  color: var(--ink-2);
+  margin-top: 4px;
+  line-height: 1.35;
+}
+.lesson summary .icon:last-child,
+.reason summary .icon:last-child {
+  margin-left: auto;
+  color: var(--blue-ink);
+}
+.lesson[open] summary .icon:last-child,
+.reason[open] summary .icon:last-child {
+  transform: rotate(90deg);
+}
+.lesson-copy {
+  padding: 0 20px 12px;
+  gap: 16px;
+}
+.lesson-copy > div:first-child {
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.lesson-copy h3 {
+  font-size: 16px;
+  letter-spacing: -0.01em;
+}
+#view .lesson-copy p {
+  margin-top: 4px;
+  line-height: 1.55;
+}
+.lesson-copy .btn {
+  text-align: left;
+}
+@media (max-width: 520px) {
+  .learn-link {
+    gap: 10px;
+    padding: 14px;
+  }
+  .learn-link h2 {
+    font-size: 19px;
+  }
+  #view .learn-link p {
+    font-size: 14px;
+  }
+  .cycle-intro {
+    padding: 14px 16px 16px;
+  }
+  .cycle-intro .btn {
+    justify-self: stretch;
+  }
+  details.lesson.tile > summary {
+    padding: 14px;
+    gap: 11px;
+  }
+  .lesson-icon {
+    width: 39px;
+  }
+  .lesson-copy {
+    padding-inline: 15px;
+  }
+}
+
+/* Explanations stay collapsed while following the checklist. */
+.reason {
+  background: var(--blue-tint);
+  border-radius: 14px;
+  min-width: 0;
+}
+.reason > summary {
+  font-size: 15px;
+  gap: 9px;
+  padding: 12px 14px;
+}
+details.reason[open] > summary {
+  margin: 0;
+}
+.explanation {
+  display: grid;
+  gap: 14px;
+  padding: 4px 16px 14px;
+}
+.explanation > div:not(.actions) {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.explanation > div > .icon {
+  color: var(--blue-ink);
+  margin-top: 1px;
+}
+.explanation b {
+  font-size: 15px;
+}
+#view .explanation p {
+  margin-top: 2px;
+}
+.explanation .actions {
+  gap: 4px 14px;
+}
+.explanation .btn.soft {
+  background: var(--surface);
+}
+
+/* Comparison controls */
+.sim-defaults,
+#example {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.sim-defaults {
+  justify-content: space-between;
+}
+.sim-defaults .btn {
+  padding: 8px 11px;
+  font-size: 14px;
+}
+.sim-defaults .btn:disabled {
+  background: var(--bg);
+  color: var(--ink-3);
+  cursor: default;
+  filter: none;
+}
+#example {
+  font-size: 14px;
+  line-height: 1.35;
+}
+#example span {
+  display: block;
+  color: var(--ink-2);
+}
+#example .garment {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+}
+.sim-scale {
+  min-width: 0;
+  border: none;
+  margin: 0;
+  padding: 0;
+}
+.sim-scale legend {
+  font-size: 14px;
+  font-weight: 600;
+  padding: 0;
+  margin-bottom: 8px;
+}
+.sim-scale legend .icon {
+  width: 17px;
+  height: 17px;
+  color: var(--blue-ink);
+  margin-right: 6px;
+}
+.sim-scale > div {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+.sim-scale label {
+  position: relative;
+  cursor: pointer;
+}
+.sim-scale input {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.sim-scale span {
+  display: grid;
+  place-items: center;
+  height: 44px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  font-variant-numeric: tabular-nums;
+  font-size: 15px;
+}
+.sim-scale :checked + span {
+  background: #2456e5;
+  color: white;
+  border-color: #2456e5;
+}
+.sim-scale :focus-visible + span {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+#effects {
+  display: grid;
+  gap: 14px;
+}
+.sim-feedback {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  background: var(--blue-tint);
+  padding: 13px 15px;
+  font-size: 15px;
+  line-height: 1.45;
+  border-radius: 14px;
+}
+.sim-feedback b,
+.sim-feedback .icon {
+  color: var(--blue-ink);
+}
+.sim-feedback.caution {
+  background: var(--warn-bg);
+}
+.caution b,
+.caution .icon {
+  color: var(--warn);
+}
+.effects {
+  border-radius: 18px;
+  padding-inline: 18px;
+  box-shadow: var(--shadow);
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.effects a {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  padding-block: 15px;
+  color: var(--ink);
+  gap: 9px;
+  font-size: 15px;
+}
+.effects .icon {
+  color: var(--blue-ink);
+  margin-top: 1px;
+}
+.effects .icon:last-child {
+  width: 16px;
+  justify-self: end;
+  align-self: center;
+  color: var(--ink-3);
+}
+.effects a + a {
+  border-top: 1px solid var(--line);
+}
+.effect-label {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1px 8px;
+  line-height: 1.35;
+}
+.effect-label strong {
+  color: var(--blue-ink);
+  font-weight: 620;
+}
+#view .effects p {
+  font-size: 14px;
+  margin-top: 3px;
+  line-height: 1.4;
+}
+@media (max-width: 380px) {
+  #example .garment {
+    display: none;
+  }
+  .sim-scale > div {
+    gap: 4px;
+  }
+  .sim-scale span {
+    font-size: 14px;
+  }
+  .effects {
+    padding-inline: 13px;
+  }
+  .effects a {
+    gap: 6px;
+  }
+  .explanation {
+    padding-inline: 12px;
+  }
+}

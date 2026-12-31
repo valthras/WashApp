@@ -153,7 +153,7 @@ export function settings() {
     <div class="actions">${btn('export', t('Export backup', 'Uložit zálohu'), 'download')}${btn('import', t('Restore', 'Obnovit'), '', 'text')}</div>
     <input id="restore" type="file" accept=".json,application/json" hidden>
   </section>
-  <section class="tile stack" id="offline"><h2>WashApp 2.1</h2><p>Electrolux EWS1266CI · 6 kg · 1200 rpm</p>
+  <section class="tile stack" id="offline"><h2>WashApp 2.2</h2><p>Electrolux EWS1266CI · 6 kg · 1200 rpm</p>
     <div id="offlineInfo"></div>${btn('checkUpdate', t('Check for updates', 'Ověřit aktualizace'), 'cloud')}
     <div id="install"></div>
   </section>`;

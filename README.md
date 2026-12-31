@@ -11,6 +11,9 @@ Launch the installed app once online and wait for the offline indicator in the t
 
 ## Use it
 
+- Start with [How washing works](https://valthras.github.io/WashApp/#learn) in **Guide**. An illustrated wash, rinse and spin sequence leads to 12 chapters on fabrics, temperature, spin, duration, detergent, colours, mixing clothes, water, hygiene, drying, myths and making clothes last.
+- Open **Why these settings?** in any wash or Builder recommendation to see why the app chose the program, temperature, spin and care steps. Tap **Try other settings** to compare that load in the [settings simulator](https://valthras.github.io/WashApp/#simulator).
+- Change the fabric, temperature or spin speed to explore likely effects on cleaning, drying time, heating energy, fading and wear. Tap a result for the related chapter, then go back to your comparison. **Use example** restores the selected garment’s starting settings. The simulator leaves your wash plan unchanged. Some comparisons exceed the selected program’s range and are flagged. Check the care label and the settings offered on the machine.
 - Search in English or Czech for a garment, stain or error code. Try **black wool socks**, **blood on sheets**, **ručník** or **E20**. Tap the heart to pin a wash.
 - In **Builder**, select your items. The app groups compatible profiles and flags separate washes. Set each group’s dry weight and soil level. Save a named preset for next time. Always follow the garment’s care label.
 - In **Cotton T-shirts**, choose regular cotton, Pima or both for each colour. Selecting all four gives two washes. Black tees use **Jeans** and white tees use **Bavlna**. Adding Pima sets that colour’s load to 30°C and 800 rpm. Regular tees alone use 1,000 rpm at 30°C for black or 40°C for white.

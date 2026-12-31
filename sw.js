@@ -1,7 +1,7 @@
 // GitHub Pages projects share an origin. Only manage this app's own caches.
 const scope = self.registration.scope;
 const prefix = 'washapp:' + scope + ':';
-const cacheName = prefix + 'v2-9dee9b75d79d3ae7';
+const cacheName = prefix + 'v2-4ce966af2d7bc5c6';
 const home = new URL('index.html', scope).href;
 const files = [
   "app.js",
@@ -24,6 +24,9 @@ const files = [
   "icons/maskable-512.png",
   "icons/washer.svg",
   "index.html",
+  "learning.css",
+  "learning.js",
+  "lessons.js",
   "library.js",
   "logic.js",
   "machine.js",
@@ -31,6 +34,8 @@ const files = [
   "preferences.js",
   "prep.js",
   "pwa.js",
+  "reasons.js",
+  "simulator.js",
   "storage.js",
   "styles.css",
   "timer.js",

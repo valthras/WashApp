@@ -21,6 +21,7 @@ import { load, capacity, productFor, usageFor, programKey, estimate, dose } from
 import { garment } from './art.js';
 import { favorite, summary, weightSelect } from './home.js';
 import { lightSockTip } from './prep.js';
+import { whySettings } from './reasons.js';
 import { machine } from './machine.js';
 import { washCs, warningsCs, optionalCs } from './cs.js';
 
@@ -112,6 +113,7 @@ export function wash(id) {
   return `<div class="spread">${back('wash', t('My washes', 'Moje praní'))}${btn('resetChecks', t('Reset checklist', 'Zrušit zaškrtnutí'), '', 'text')}</div>
   <div class="row lead-load">${garment(id)}<div><h1>${title(L)}</h1><p>${DIAL[L.p]} · max. ${capacity(L)} kg</p>${summary(L)}</div>${favorite(id)}</div>
   <p>${t(L.eg, cs[0])}</p>
+  ${whySettings(L, choice)}
   ${L.watch || sensitive ? `<div class="watch">${t(L.watch || 'Only use detergent labelled for silk. Check the care label before washing.', warningsCs[id])}</div>` : ''}
   <section class="tile"><h2>${t('Prepare the load', 'Příprava')}</h2><p>${t(L.load, 'Max. ' + capacity(L) + ' kg')}</p>
     ${checklist(id + '-prep', steps)}</section>

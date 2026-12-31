@@ -595,6 +595,13 @@ export const STAINS = [
 /* things people type that aren't laundry */
 export const HELP = [
   [
+    '',
+    'learn',
+    'How washing works',
+    'basics learn fabric fabrics temperatures temperature drying shrinkage fading otáčky teplota látky materiály sušení blednutí základy srážení',
+  ],
+  ['', 'simulator', 'Settings simulator', 'simulátor simulace simulator simulation compare rpm'],
+  [
     'cut',
     'running',
     'Stop or shorten a running wash',

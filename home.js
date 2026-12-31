@@ -17,6 +17,7 @@ import {
 } from './logic.js';
 import { stainsCs } from './cs.js';
 import { sockQuestion, prepTip } from './prep.js';
+import { whySettings } from './reasons.js';
 
 const filters = () => ({
   all: t('All loads', 'Vše'),
@@ -49,6 +50,8 @@ function results() {
     link('stains/st-' + id, t(STAINS.find((s) => s[0] === id)[1], stainsCs[id][0]), 'drop'),
   );
   const helpNames = {
+    learn: t('How washing works', 'Jak funguje praní'),
+    simulator: t('Settings simulator', 'Simulátor nastavení'),
     programs: t('Programs', 'Programy'),
     cut: t('Stop early', 'Ukončení praní'),
     wrong: t('Troubleshooting', 'Řešení problémů'),
@@ -204,6 +207,7 @@ function suggestions(list) {
        return `<form class="tile stack suggestion" data-id="${id}" ${soak ? 'data-soak' : ''}>
      <div class="row">${garment(id)}<div><h2>${title(L)}</h2><p>${parts.map((k) => itemName(items.find((i) => i[0] === k))).join(' · ')}</p></div></div>
      <b>${DIAL[L.p]} · ${t('Up to', 'Max.')} ${capacity(L)} kg</b>${summary(L)}
+     ${whySettings(L, group, true)}
      ${tip ? `<p class="prep-tip">${icon(id === 'sockWash' ? 'alert' : 'care')}<span>${tip}</span></p>` : ''}
      <div class="pair"><label>${t('Dry weight', 'Hmotnost')}<select name="kg">${weightSelect(L, choice.kg)}</select></label>
      <label>${t('Soiling', 'Znečištění')}<select name="dirt"><option value="0">${t('Normal', 'Běžné')}</option><option value="1" ${choice.dirty ? 'selected' : ''}>${t('Heavy', 'Silné')}</option></select></label></div>
