@@ -1,7 +1,8 @@
-import { t, btn, title } from './common.js';
+import { t, btn, title, select, link } from './common.js';
 import { DIAL } from './library.js';
-import { load, hasTeeSocks } from './logic.js';
+import { load, hasTeeSocks, gymItems, items } from './logic.js';
 import { icon } from './art.js';
+import { airKit } from './gym.js';
 
 export function sockQuestion(selected) {
   const options = [
@@ -19,19 +20,107 @@ export function sockQuestion(selected) {
       t('Separate full wash · 60°C if allowed', 'Samostatný celý program · 60 °C dle štítku'),
     ],
   ];
-  return `<section class="tile sock-care" aria-labelledby="sock-heading">
-    <h2 id="sock-heading">${t('How are the light socks?', 'Jak jsou světlé ponožky špinavé?')}</h2>
-    <div role="radiogroup" aria-labelledby="sock-heading">${options
+  return conditionCard(
+    'sock',
+    selected,
+    t('How are the light socks?', 'Jak jsou světlé ponožky špinavé?'),
+    options,
+  );
+}
+
+function conditionCard(group, selected, heading, options, intro = '', extra = '') {
+  return `<section class="tile gear-care ${group}-care" aria-labelledby="${group}-heading">
+    <h2 id="${group}-heading">${heading}</h2>${intro}
+    <div role="radiogroup" aria-labelledby="${group}-heading">${options
       .map(
         ([value, symbol, label, action]) =>
           `<label>${icon(symbol)}<span>${label}<small>${action}</small></span>
-       <input type="radio" name="sockCondition" value="${value}" ${value === selected ? 'checked' : ''}></label>`,
+       <input type="radio" name="${group}Condition" value="${value}" ${value === selected ? 'checked' : ''}></label>`,
       )
-      .join('')}</div>
+      .join('')}</div>${extra}
   </section>`;
 }
 
+function itemLabel(key) {
+  const [, , en, cs] = items.find(([id]) => id === key);
+  return t(en, cs);
+}
+
+export function gymQuestion(gear, selected, target) {
+  const options = [
+    ['light', 'clothes', t('Lightly worn', 'Lehce nošené'), t('Keep the usual wash', 'Ponechat běžné praní')],
+    [
+      'soak',
+      'drop',
+      t('Sweaty', 'Propocené'),
+      t('Optional 30 min soak, then wash as planned', 'Volitelně namočit na 30 min, pak běžné praní'),
+    ],
+    [
+      'separate',
+      'washer',
+      t('Still smells after drying', 'Po uschnutí stále zapáchá'),
+      t('Separate full wash · 30°C · 800 rpm', 'Celý program zvlášť · 30 °C · 800 ot/min'),
+    ],
+  ];
+  const intro = `<p>${airKit()}</p>${link('gym/workout', t('After-workout reminder', 'Připomenutí po tréninku'), 'calendar', 'text')}`;
+  const picker =
+    gear.length > 1
+      ? `<div id="gymScope" ${selected === 'light' ? 'hidden' : ''}>${select(
+          'gymTarget',
+          t('Which items need extra care?', 'Které kusy potřebují zvláštní péči?'),
+          [
+            ['all', t('All selected gym gear', 'Všechno vybrané sportovní prádlo')],
+            ...gear.map((key) => [key, itemLabel(key)]),
+          ],
+          target,
+        )}</div>`
+      : '';
+  return conditionCard(
+    'gym',
+    selected,
+    t('How is the gym gear?', 'V jakém stavu je sportovní prádlo?'),
+    options,
+    intro,
+    picker,
+  );
+}
+
+export const soakLabel = (plan) =>
+  plan.gymCondition
+    ? t('Prepare gym gear', 'Připravit sportovní prádlo')
+    : t('Pre-soak socks', 'Namočit ponožky');
+
+export function gymNames(plan) {
+  return gymItems(plan.parts, plan.gymTarget).map(itemLabel).join(' · ');
+}
+
+function gymDirections(plan) {
+  const L = load(plan.id);
+  const steps = [
+    t(
+      'Turn the affected pieces inside out. Rinse the sweaty areas in cool water, especially underarms and waistbands.',
+      'Otočte vybrané kusy naruby. Propocená místa, hlavně podpaží a pas, propláchněte chladnou vodou.',
+    ),
+    t(
+      'Optional soak for colourfast kit only. If the care labels allow 30 minutes, use lukewarm water. Add detergent only at its labelled soaking dose.',
+      'Namáčení je volitelné a jen pro stálobarevné kusy. Pokud štítky dovolují 30 minut, použijte vlažnou vodu. Prostředek přidejte jen podle dávkování pro namáčení.',
+    ),
+    t(
+      'Rinse well. Keep items that bleed dye apart. Use the full cycle without softener, then hang up immediately with space for airflow.',
+      'Dobře vymáchejte. Kusy pouštějící barvu perte zvlášť. Zvolte celý program bez aviváže a prádlo hned rozvěste s mezerami.',
+    ),
+  ];
+  return `<div class="stack soak-prep"><div><h2>${soakLabel(plan)}</h2><p>${gymNames(plan)}</p></div>
+    <ol class="do">${steps.map((step) => `<li><span>${step}</span></li>`).join('')}</ol>
+    <div class="callout"><b>${plan.gymCondition === 'separate' ? t('Wash only the affected kit', 'Prát jen vybrané sportovní kusy') : t('Then wash as planned', 'Potom běžné praní')}</b>
+    <p>${title(L)} · ${DIAL[L.p]} · ${L.t}°C · ${L.spin} ${t('rpm', 'ot/min')}</p></div>
+    ${btn('startSoak', t('Start 30 min soak', 'Spustit namáčení na 30 min'), 'running', 'primary')}
+    ${btn('skipSoak', t('Skip soak · open wash', 'Přeskočit namáčení · otevřít praní'), 'arrow', 'text')}
+  </div>`;
+}
+
 export function soakDirections(plan) {
+  if (plan.gymCondition) return gymDirections(plan);
   const L = load(plan.id);
   const steps = [
     t(
@@ -69,7 +158,15 @@ export function lightSockTip(parts = [], condition) {
 }
 
 // Show the most relevant preparation step before opening the full checklist.
-export function prepTip({ id, parts, sockCondition }) {
+export function prepTip(plan) {
+  const { id, parts, sockCondition, gymCondition } = plan;
+  if (gymCondition === 'separate')
+    return t(
+      'Rewash just the affected gear. Check the labels, run the full cycle without softener and hang up promptly.',
+      'Vyperte znovu jen vybrané sportovní kusy. Ověřte štítky, zvolte celý program bez aviváže a hned rozvěste.',
+    );
+  if (gymCondition === 'soak')
+    return t('Rinse or soak these items first', 'Nejdřív vymáchejte nebo namočte') + ' · ' + gymNames(plan);
   if (sockCondition === 'separate')
     return t(
       'Use 60°C only if every pair allows it. Otherwise lower the temperature to match the care labels. Run a full cycle without the tees.',
@@ -81,7 +178,7 @@ export function prepTip({ id, parts, sockCondition }) {
       'Nejprve namočte a vymáchejte jen ponožky. Pro hlavní praní použijte hmotnost celé suché náplně.',
     );
   if (hasTeeSocks(parts)) return lightSockTip(parts);
-  if (parts.includes('gym') || id === 'sport')
+  if (gymItems(parts).length || id === 'sport')
     return t(
       'Turn sweaty gear inside out. Skip softener to keep moisture-wicking fibres working.',
       'Propocené oblečení obraťte naruby. Vynechte aviváž, aby materiál dobře odváděl pot.',

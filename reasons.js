@@ -247,6 +247,20 @@ export function whySettings(L, plan, fromBuilder = false) {
     ['spin', L.spin + ' ' + t('rpm', 'ot/min'), spinWhy(L)],
     ['care', t('Fabric care', 'Péče o látku'), care],
   ];
+  if (plan.gymCondition)
+    rows.push([
+      'drop',
+      t('Sweat odour', 'Zápach potu'),
+      plan.gymCondition === 'separate'
+        ? t(
+            'A small separate load gives water and detergent room to reach the sweaty areas. A full wash gives the detergent more time to lift body oils.',
+            'Menší samostatná náplň umožní vodě a prostředku proniknout k propoceným místům. Celý program dá prostředku více času na odstranění mazu.',
+          )
+        : t(
+            'Rinsing sweaty pieces first helps remove sweat while keeping the main wash cool enough for fine cotton. A full cycle helps lift body oils.',
+            'Předběžné propláchnutí odplaví pot a pro hlavní praní zůstane nízká teplota vhodná i pro jemnou bavlnu. Celý program pomáhá odstranit maz.',
+          ),
+    ]);
   if (hasTeeSocks(plan.parts || []))
     rows.push([
       'drop',

@@ -21,13 +21,18 @@ import { load, capacity, productFor, usageFor, programKey, estimate, dose } from
 import { garment } from './art.js';
 import { favorite, summary, weightSelect } from './home.js';
 import { lightSockTip } from './prep.js';
+import { gymTitle, airKit } from './gym.js';
 import { whySettings } from './reasons.js';
 import { machine } from './machine.js';
 import { washCs, warningsCs, optionalCs } from './cs.js';
 
 const choices = new Map();
-export function setPlan({ id, kg, dirty, parts, sockCondition }) {
-  choices.set(id, { kg, dirty, parts, sockCondition, kind: productFor(id, state) });
+export function setPlan({ id, kg, dirty, parts, sockCondition, gymCondition, gymTarget }) {
+  choices.set(id, { kg, dirty, parts, sockCondition, gymCondition, gymTarget, kind: productFor(id, state) });
+}
+export function washProfile(id) {
+  const L = load(id);
+  return choices.get(id)?.gymCondition ? { ...L, tm: null } : L;
 }
 export function clearPlans() {
   choices.clear();
@@ -89,7 +94,7 @@ function costs(L) {
   </details>`;
 }
 export function wash(id) {
-  const L = load(id),
+  const L = washProfile(id),
     cs = washCs[id];
   const choice = choices.get(id) || {
     kg: id === 'sockWash' ? 1 : capacity(L),
@@ -106,6 +111,13 @@ export function wash(id) {
   ];
   const sockTip = lightSockTip(choice.parts, choice.sockCondition);
   if (sockTip) steps.push(sockTip);
+  if (choice.gymCondition)
+    steps.push(
+      t(
+        'Use a full cycle. Leave Time Manager unchanged and skip softener. Check the actual dry weight for dosing.',
+        'Použijte celý program. Neměňte Time Manager a vynechte aviváž. Dávku určete podle skutečné suché hmotnosti.',
+      ),
+    );
   const alt =
     L.alt != null
       ? `<p>${t('Alternative', 'Alternativa')} · ${DIAL[L.alt]} ${t(L.altNote, `(${capacity({ ...L, p: L.alt })} kg)`)}</p>`
@@ -114,6 +126,7 @@ export function wash(id) {
   <div class="row lead-load">${garment(id)}<div><h1>${title(L)}</h1><p>${DIAL[L.p]} · max. ${capacity(L)} kg</p>${summary(L)}</div>${favorite(id)}</div>
   <p>${t(L.eg, cs[0])}</p>
   ${whySettings(L, choice)}
+  ${['mixdark', 'sport'].includes(id) ? `<div class="callout gym-note"><b>${gymTitle()}</b><p>${airKit()}</p>${link('gym', t('Odour help & reminders', 'Zápach a připomínky'), 'arrow', 'text')}</div>` : ''}
   ${L.watch || sensitive ? `<div class="watch">${t(L.watch || 'Only use detergent labelled for silk. Check the care label before washing.', warningsCs[id])}</div>` : ''}
   <section class="tile"><h2>${t('Prepare the load', 'Příprava')}</h2><p>${t(L.load, 'Max. ' + capacity(L) + ' kg')}</p>
     ${checklist(id + '-prep', steps)}</section>
@@ -140,7 +153,7 @@ export function wash(id) {
     <div class="callout" id="doseResult" aria-live="polite"></div>
     ${link('settings/shelf', t('Edit products & label doses', 'Upravit gely a dávky'), 'drop', 'text')}
     ${id === 'jackets' ? `<p class="watch">${t('The dose above is for synthetic filling. Follow the care label and use a specialist detergent for down or membranes.', 'U peří a membrán se řiďte dávkováním speciálního prostředku.')}</p>` : ''}
-    <p>${t('Softener', 'Aviváž')} · ${t(L.soft, cs[3])}</p>${extras(L)}
+    <p>${t('Softener', 'Aviváž')} · ${t(L.soft, cs[3])}</p>${choice.gymCondition ? '' : extras(L)}
     ${checklist(id + '-dose', [t('Add the measured detergent. Stay below MAX.', 'Přidejte odměřený prostředek pod rysku MAX.')])}
   </section>
   ${costs(L)}

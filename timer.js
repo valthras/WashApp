@@ -17,13 +17,17 @@ import {
 } from './common.js';
 import { minutes, timing, calendar, deadline, load, dateKey, createSoak } from './logic.js';
 import { icon } from './art.js';
+import { gymNames } from './prep.js';
 
 const pad = (n) => String(n).padStart(2, '0');
 const hm = (d) => pad(new Date(d).getHours()) + ':' + pad(new Date(d).getMinutes());
 const when = (time) =>
   (dateKey(new Date(time)) === dateKey(new Date()) ? '' : localDate(time) + ' · ') + hm(time);
 const clock = (s) => [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60].map(pad).join(':');
-const soakTitle = () => t('Sock soak', 'Namáčení ponožek');
+const soakTitle = () =>
+  state.soak.plan.gymCondition
+    ? t('Gym gear soak', 'Namáčení sportovního prádla')
+    : t('Sock soak', 'Namáčení ponožek');
 const soakTime = (seconds) => clock(seconds).slice(3);
 
 function soakPanel(soak) {
@@ -33,10 +37,18 @@ function soakPanel(soak) {
     <div id="soakCount"></div>
     <progress id="soakProgress" max="1" aria-label="${soakTitle()}"></progress>
     <b id="soakMessage" role="status"></b>
-    <p>${t(
-      'Gently rub the heels and soles, rinse thoroughly and put the socks in a mesh bag. Leave out any pair that released dye.',
-      'Jemně promněte paty a chodidla, důkladně vymáchejte a dejte ponožky do síťky. Ponožky, které pustily barvu, vynechte.',
-    )}</p>
+    <p>${
+      soak.plan.gymCondition
+        ? `<b>${gymNames(soak.plan)}</b><br>` +
+          t(
+            'Rinse well, especially underarms and waistbands. Wash separately if any dye comes out.',
+            'Dobře vymáchejte, hlavně podpaží a pas. Pokud prádlo pouští barvu, perte ho zvlášť.',
+          )
+        : t(
+            'Gently rub the heels and soles, rinse thoroughly and put the socks in a mesh bag. Leave out any pair that released dye.',
+            'Jemně promněte paty a chodidla, důkladně vymáchejte a dejte ponožky do síťky. Ponožky, které pustily barvu, vynechte.',
+          )
+    }</p>
     <div class="callout">${t('Next', 'Potom')} · ${title(L)} · ${L.t}°C · ${L.spin} ${t('rpm', 'ot/min')}</div>
     ${btn('finishSoak', t('Rinsed · open main wash', 'Vymácháno · otevřít praní'), 'arrow', 'primary')}
     <div class="actions">${btn('soakCalendar', t('Calendar reminder', 'Do kalendáře'), 'calendar')}
@@ -71,8 +83,8 @@ export function stopSoak(done) {
     !done &&
     !confirm(
       t(
-        'Cancel the soak timer? Remember to rinse the socks.',
-        'Zrušit časovač namáčení? Nezapomeňte ponožky vymáchat.',
+        'Cancel the soak timer? Remember to rinse the items.',
+        'Zrušit časovač namáčení? Nezapomeňte prádlo vymáchat.',
       ),
     )
   )
@@ -202,7 +214,9 @@ export function refreshTimer() {
       $('soakProgress').value = progress;
       const message = left
         ? t('Rinse at ', 'Vymáchat v ') + when(soak.end)
-        : t('Time to rinse the socks', 'Čas vymáchat ponožky');
+        : soak.plan.gymCondition
+          ? t('Time to rinse the gym gear', 'Čas vymáchat sportovní prádlo')
+          : t('Time to rinse the socks', 'Čas vymáchat ponožky');
       if ($('soakMessage').textContent !== message) $('soakMessage').textContent = message;
       $('soakClock').querySelector('[data-action=soakCalendar]').hidden = !left;
     } else {

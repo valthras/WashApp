@@ -735,12 +735,12 @@ progress {
 #activity:has(#miniSoak):has(#miniWash) a {
   padding-block: 9px;
 }
-.sock-care [role='radiogroup'] {
+.gear-care [role='radiogroup'] {
   display: grid;
   gap: 8px;
   margin-top: 14px;
 }
-.sock-care label:not(.step) {
+.gear-care [role='radiogroup'] label:not(.step) {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -751,19 +751,19 @@ progress {
   line-height: 1.3;
   cursor: pointer;
 }
-.sock-care label:has(:checked) {
+.gear-care [role='radiogroup'] label:has(:checked) {
   background: var(--blue-tint);
   color: var(--blue-ink);
   border-color: var(--blue);
 }
-.sock-care small {
+.gear-care small {
   display: block;
   margin-top: 3px;
   font-size: 14px;
   font-weight: 450;
   color: var(--ink-2);
 }
-.sock-care input {
+.gear-care input {
   flex: none;
   margin-left: auto;
   width: 19px;
@@ -1268,4 +1268,102 @@ nav .due {
 }
 #results .watch {
   margin-bottom: 14px;
+}
+
+/* Gym routine and opt-in calendar reminder */
+.air-kit .row {
+  gap: 12px;
+}
+.air-kit .garment {
+  width: 55px;
+  height: 55px;
+  border-radius: 15px;
+}
+#view .air-kit p {
+  margin-top: 0;
+}
+.air-kit .gym-calendar {
+  border-top: 1px solid var(--line);
+}
+.gym-calendar summary {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.gym-calendar summary::-webkit-details-marker {
+  display: none;
+}
+.gym-calendar summary:after {
+  content: '+';
+  font-size: 21px;
+  line-height: 1;
+  margin-left: auto;
+}
+.gym-calendar[open] summary:after {
+  content: '−';
+}
+.gym-calendar[open] summary {
+  margin-bottom: 4px;
+}
+.gym-calendar fieldset {
+  border: 0;
+  padding: 0;
+  min-width: 0;
+  margin: 0;
+}
+.gym-calendar legend {
+  font-size: 14px;
+  padding: 0 0 7px;
+}
+.gym-days {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(45px, 1fr));
+  gap: 7px;
+}
+.gym-days label {
+  position: relative;
+  cursor: pointer;
+}
+.gym-days input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.gym-days span {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  background: var(--bg);
+  border-radius: 11px;
+  border: 1px solid var(--line);
+}
+.gym-days :checked + span {
+  background: #2456e5;
+  color: white;
+  border-color: #2456e5;
+}
+.gym-days :focus-visible + span {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+.gym-note {
+  padding-bottom: 4px;
+}
+#view .gym-note p {
+  margin-top: 4px;
+}
+.gym-care [role='radiogroup'] {
+  margin-top: 0;
+}
+#gymScope {
+  margin-top: 15px;
+}
+@media (max-width: 480px) {
+  .gym-days {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }

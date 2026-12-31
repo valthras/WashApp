@@ -596,6 +596,12 @@ export const STAINS = [
 export const HELP = [
   [
     '',
+    'gym',
+    'After the gym',
+    'gymshark workout sportswear odor odour musty sweaty smell smells training trénink zápach sportovní zatuchlé',
+  ],
+  [
+    '',
     'learn',
     'How washing works',
     'basics learn fabric fabrics temperatures temperature drying shrinkage fading otáčky teplota látky materiály sušení blednutí základy srážení',

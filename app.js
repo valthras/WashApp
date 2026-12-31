@@ -1,6 +1,7 @@
 import { $, state, t, link, header, btn, back, save, toast, esc, title } from './common.js';
 import { icon } from './art.js';
-import { load, unique } from './logic.js';
+import { load, unique, build, needsSoak } from './logic.js';
+import { gymGuide, gymTitle, exportWorkout } from './gym.js';
 import { machine } from './machine.js';
 import { fillGuide } from './guide.js';
 import { learnCard, learning, learnTitle, simulatorTitle } from './learning.js';
@@ -15,11 +16,11 @@ import {
   refreshSuggestions,
   pickItem,
   pickPlan,
-  changeSockCondition,
+  changeCare,
   presetHome,
 } from './home.js';
 import { soakDirections } from './prep.js';
-import { wash, resetChecks, tick, previewDose, setPlan, saveUsage } from './wash.js';
+import { wash, washProfile, resetChecks, tick, previewDose, setPlan, saveUsage } from './wash.js';
 import {
   timer,
   refreshTimer,
@@ -44,6 +45,7 @@ const nav = () => ({
 const sections = () => ({
   learn: ['guide', learnTitle()],
   simulator: ['sliders', simulatorTitle()],
+  gym: ['clothes', gymTitle()],
   sort: ['clothes', t('Sorting & care symbols', 'Třídění a symboly')],
   products: ['drop', t('Products & drawer', 'Prostředky a dávkovač')],
   stains: ['care', t('Stain removal', 'Skvrny')],
@@ -122,6 +124,7 @@ function render(y = 0) {
   v.className = page === 'wash' ? 'home' : 'stack narrow';
   if (page === 'load') v.innerHTML = wash(id);
   else if (page === 'learn') v.innerHTML = learning();
+  else if (page === 'gym') v.innerHTML = gymGuide();
   else if (page === 'simulator') v.innerHTML = simulator(spot, path[2] === 'build', history.state?.trial);
   else if (Object.hasOwn(sections(), page)) v.innerHTML = reference(page);
   else v.innerHTML = pages[page]();
@@ -135,7 +138,7 @@ function render(y = 0) {
   scrollTo(0, y);
   const el = spot && !['load', 'simulator'].includes(page) && ($('cs-' + spot) || $(spot));
   if (el instanceof HTMLElement && el.getClientRects().length) {
-    if (el.matches('.lesson')) el.open = true;
+    if (el.matches('.lesson, .gym-calendar')) el.open = true;
     el.scrollIntoView({ block: 'start' });
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
       el.animate([{ outline: '2px solid var(--blue)' }, { outline: '2px solid transparent' }], {
@@ -192,10 +195,11 @@ function prepareSoak(plan) {
   dialog(soakDirections(plan));
 }
 const actions = {
+  rewashGym: () => prepareSoak({ ...build(['gymTee'], 'light', 'separate')[0], kg: 1, dirty: false }),
   useExample: () => updateSimulator(true),
   close: () => $('modal').close(),
   zoom: () => {
-    const L = load(id);
+    const L = washProfile(id);
     dialog(
       `<p class="swipe">${t('Swipe across the panel to see all controls.', 'Posunutím do stran zobrazíte celý panel.')}</p><div tabindex="0" class="zoom">${machine(L)}</div>`,
     );
@@ -290,7 +294,7 @@ document.addEventListener('keydown', (e) => {
 });
 document.addEventListener('change', (e) => {
   const el = e.target;
-  if (el.name === 'sockCondition') changeSockCondition(el.value);
+  if (['sockCondition', 'gymCondition', 'gymTarget'].includes(el.name)) changeCare(el.name, el.value);
   if (el.form?.id === 'sim') updateSimulator();
   if (el.classList.contains('task')) tick(el);
   if (el.id === 'restore') {
@@ -309,9 +313,10 @@ document.addEventListener('submit', (e) => {
   const f = e.target;
   if (f.classList.contains('suggestion')) {
     const plan = pickPlan(f);
-    if (plan.sockCondition === 'soak') prepareSoak(plan);
+    if (needsSoak(plan)) prepareSoak(plan);
     else openWash(plan);
   }
+  if (f.id === 'airReminder') exportWorkout(f);
   if (f.id === 'preset') {
     const name = f.elements.namedItem('name').value.trim();
     if (!name || state.presets.length >= 100) {

@@ -9,6 +9,7 @@ import {
   doseRows,
   products,
   build,
+  needsSoak,
   createSoak,
   programKey,
 } from './logic.js';
@@ -64,13 +65,19 @@ export function validate(data) {
     );
     out.care[job] = date;
   }
-  const cleanPlan = ({ id, kg, dirty, parts, sockCondition }) => {
+  const cleanPlan = ({ id, kg, dirty, parts, sockCondition, gymCondition, gymTarget }) => {
     check(Array.isArray(parts) && parts.every((p) => items.some((i) => i[0] === p)));
     // Older backups filed a solo black T-shirt under Mixed darks.
     if (id === 'mixdark' && parts.length === 1 && parts[0] === 'tee') id = 'blackTee';
     check(load(id) && sizes(load(id)).includes(kg) && typeof dirty === 'boolean');
-    const groups = build(parts, sockCondition);
-    check(groups.length === 1 && groups[0].id === id && groups[0].sockCondition === sockCondition);
+    const groups = build(parts, sockCondition, gymCondition, gymTarget);
+    check(
+      groups.length === 1 &&
+        groups[0].id === id &&
+        groups[0].sockCondition === sockCondition &&
+        groups[0].gymCondition === gymCondition &&
+        groups[0].gymTarget === gymTarget,
+    );
     return { ...groups[0], kg, dirty };
   };
   check(data.presets.length <= 100);
@@ -81,7 +88,7 @@ export function validate(data) {
   // Backups from earlier versions have no soak field.
   if (data.soak != null) {
     const { plan, start, end } = data.soak;
-    check(timestamp(start) && timestamp(end) && plan.sockCondition === 'soak');
+    check(timestamp(start) && timestamp(end) && needsSoak(plan));
     out.soak = createSoak(cleanPlan(plan), start);
     check(out.soak.end === end);
   }

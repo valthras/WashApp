@@ -102,7 +102,8 @@ export const cottonTees = [
   ['pima', 'pima', 'White Pima T-shirts', 'Bílá trička Pima'],
 ];
 export const otherItems = [
-  ['gym', 'mixdark', 'Dark gym shorts', 'Tmavé sportovní šortky'],
+  ['gymTee', 'mixdark', 'Dark gym T-shirts', 'Tmavá sportovní trička'],
+  ['gym', 'mixdark', 'Dark gym bottoms', 'Tmavé sportovní šortky a kalhoty'],
   ['socks', 'mixdark', 'Dark socks', 'Tmavé ponožky'],
   ['underwear', 'mixdark', 'Dark underwear', 'Tmavé spodní prádlo'],
   ['white', 'whites', 'Sturdy white cotton', 'Pevná bílá bavlna'],
@@ -129,16 +130,31 @@ export const otherItems = [
 export const items = [...cottonTees, ...otherItems];
 export const hasTeeSocks = (ids) =>
   ids.includes('lights') && (ids.includes('pima') || ids.includes('whiteTee'));
-export function build(ids, sockCondition = 'light') {
+export const isGymItem = (key) => ['gymTee', 'gym', 'sport'].includes(key);
+export const needsSoak = (plan) =>
+  plan.sockCondition === 'soak' || plan.gymCondition === 'soak' || plan.gymCondition === 'separate';
+export const gymItems = (parts, target = 'all') =>
+  parts.filter((item) => isGymItem(item) && (target === 'all' || target === item));
+
+export function build(ids, sockCondition = 'light', gymCondition = 'light', gymTarget = 'all') {
   const groups = new Map();
+  const affected = gymItems(ids, gymTarget);
   const sockGroup = sockCondition === 'separate' ? 'sockWash' : hasTeeSocks(ids) ? 'pima' : 'whites';
   for (const [item, defaultGroup] of items) {
     if (!ids.includes(item)) continue;
-    const id = item === 'lights' ? sockGroup : defaultGroup;
+    let id = item === 'lights' ? sockGroup : defaultGroup;
+    // Keep an odour rewash separate even if other items also use Syntetické.
+    if (gymCondition === 'separate' && affected.includes(item)) id = 'gymWash';
     if (!groups.has(id)) groups.set(id, []);
     groups.get(id).push(item);
   }
   return [...groups].map(([id, parts]) => {
+    if (id === 'gymWash') return { id: 'sport', parts, gymCondition: 'separate' };
+    if (gymCondition === 'soak' && parts.some((item) => affected.includes(item))) {
+      const plan = { id, parts, gymCondition: 'soak' };
+      if (gymTarget !== 'all' && gymItems(parts).length > 1) plan.gymTarget = gymTarget;
+      return plan;
+    }
     if (parts.length === 1 && parts[0] === 'tee') id = 'blackTee';
     if (id === 'pima' && !parts.includes('pima')) id = 'whiteTee';
     if (id === 'sockWash') return { id, parts, sockCondition: 'separate' };
@@ -250,7 +266,9 @@ export function calendar(run, now) {
     'DTSTART:' + stamp(run.end),
     'DTEND:' + stamp(run.end + 300000),
     run.plan
-      ? 'SUMMARY:WashApp - Rinse socks / Vymáchat ponožky'
+      ? run.plan.gymCondition
+        ? 'SUMMARY:WashApp - Rinse gym gear / Vymáchat sportovní prádlo'
+        : 'SUMMARY:WashApp - Rinse socks / Vymáchat ponožky'
       : 'SUMMARY:WashApp - Check laundry / Zkontrolovat prádlo',
     'BEGIN:VALARM',
     'TRIGGER:PT0S',
